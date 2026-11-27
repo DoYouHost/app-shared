@@ -2,7 +2,7 @@ name: app_update
 description: >-
   Whether Google Play has a newer version of the application, and the flexible
   in-app update that fetches and installs it. No UI.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:
