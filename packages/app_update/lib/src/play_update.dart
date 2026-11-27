@@ -54,15 +54,23 @@ class PlayUpdateState {
 /// platform without Play. Wear OS has no in-app updates, so a watch has no
 /// reason to create one.
 class PlayUpdate extends ValueNotifier<PlayUpdateState> {
-  PlayUpdate({this.onError}) : super(PlayUpdateState.none);
+  PlayUpdate({this.onError, this.onAnswer}) : super(PlayUpdateState.none);
 
   static const _playStore = 'com.android.vending';
 
   /// A refusal from Play, for the application's log. The state stays usable.
   final void Function(PlatformException error)? onError;
 
+  /// How each question ended, for the application's log: [value] alone cannot
+  /// say why there is nothing to offer. `installer` is always a key, once it
+  /// is known. A Play install adds `availability`, `install_status`,
+  /// `flexible_allowed` and `version_code`, or `error` when Play refused; an
+  /// answer with neither means Play was not asked.
+  final void Function(Map<String, Object?> answer)? onAnswer;
+
   bool _updating = false;
   bool _disposed = false;
+  int _asked = 0;
 
   /// A failed question keeps the last answer: losing the network must not take
   /// back a downloaded update.
@@ -146,13 +154,31 @@ class PlayUpdate extends ValueNotifier<PlayUpdateState> {
     );
   }
 
-  /// What Play says now, or `null` when it could not be asked.
+  /// What Play says now, or `null` when it could not be asked, or when a newer
+  /// question or [dispose] has made this answer worthless: it is then neither
+  /// applied nor reported.
   Future<PlayUpdateState?> _ask() async {
+    final turn = ++_asked;
+    bool stale() => turn != _asked || _disposed;
+    final answer = <String, Object?>{};
     try {
       final installer = (await PackageInfo.fromPlatform()).installerStore;
-      if (installer != _playStore) return PlayUpdateState.none;
+      if (stale()) return null;
+      answer['installer'] = installer;
+      if (installer != _playStore) {
+        onAnswer?.call(answer);
+        return PlayUpdateState.none;
+      }
       final info = await InAppUpdate.checkForUpdate();
+      if (stale()) return null;
       final code = info.availableVersionCode;
+      onAnswer?.call({
+        ...answer,
+        'availability': info.updateAvailability.name,
+        'install_status': info.installStatus.name,
+        'flexible_allowed': info.flexibleUpdateAllowed,
+        'version_code': code,
+      });
       return switch (info) {
         AppUpdateInfo(installStatus: InstallStatus.downloaded) =>
           PlayUpdateState(PlayUpdatePhase.ready, code),
@@ -170,10 +196,14 @@ class PlayUpdate extends ValueNotifier<PlayUpdateState> {
         _ => PlayUpdateState.none,
       };
     } on PlatformException catch (e) {
+      if (stale()) return null;
       onError?.call(e);
+      onAnswer?.call({...answer, 'error': '${e.code}: ${e.message}'});
       return null;
     } on MissingPluginException {
+      if (stale()) return null;
       // A platform or a test host without the plugins: nothing to offer.
+      onAnswer?.call({...answer, 'error': 'MissingPluginException'});
       return PlayUpdateState.none;
     }
   }

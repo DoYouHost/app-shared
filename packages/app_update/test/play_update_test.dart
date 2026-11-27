@@ -41,6 +41,7 @@ void main() {
   late Future<Object?> Function() flexible;
   MockStreamHandlerEventSink? sink;
   late List<PlatformException> errors;
+  late List<Map<String, Object?>> answers;
   late PlayUpdate update;
 
   void installedBy(String? store) => PackageInfo.setMockInitialValues(
@@ -72,7 +73,8 @@ void main() {
       _events,
       MockStreamHandler.inline(onListen: (_, events) => sink = events),
     );
-    update = PlayUpdate(onError: errors.add);
+    answers = [];
+    update = PlayUpdate(onError: errors.add, onAnswer: answers.add);
   });
 
   tearDown(() {
@@ -91,6 +93,9 @@ void main() {
         await update.check();
         expect(update.value, PlayUpdateState.none);
         expect(calls, isEmpty);
+        expect(answers, [
+          {'installer': store},
+        ]);
       });
     }
 
@@ -99,7 +104,48 @@ void main() {
       await update.check();
       expect(update.value, PlayUpdateState.none);
       expect(errors, isEmpty);
+      expect(answers, [
+        {'installer': 'com.android.vending', 'error': 'MissingPluginException'},
+      ]);
     });
+
+    test('drops an older answer that arrives after a newer one', () async {
+      final replies = <Completer<Object?>>[];
+      messenger.setMockMethodCallHandler(_methods, (_) {
+        replies.add(Completer<Object?>());
+        return replies.last.future;
+      });
+      final older = update.check();
+      await pumpEventQueue();
+      final newer = update.check();
+      await pumpEventQueue();
+
+      replies[1].complete(_info());
+      await newer;
+      replies[0].complete(_info(availability: _notAvailable));
+      await older;
+
+      expect(update.value, available);
+      expect(answers.single, containsPair('availability', 'updateAvailable'));
+    });
+
+    for (final refused in [false, true]) {
+      test('reports nothing once disposed (refused: $refused)', () async {
+        final reply = Completer<Object?>();
+        messenger.setMockMethodCallHandler(_methods, (_) => reply.future);
+        final done = update.check();
+        await pumpEventQueue();
+        update.dispose();
+        if (refused) {
+          reply.completeError(PlatformException(code: 'TASK_FAILURE'));
+        } else {
+          reply.complete(_info());
+        }
+        await done;
+        expect(answers, isEmpty);
+        expect(errors, isEmpty);
+      });
+    }
 
     test('offers a newer version', () async {
       await update.check();
@@ -110,6 +156,21 @@ void main() {
       info = _info(availability: _notAvailable);
       await update.check();
       expect(update.value, PlayUpdateState.none);
+    });
+
+    // The state does not change, so no listener would hear of these checks.
+    test('answers every check, also one that changes nothing', () async {
+      info = _info(availability: _notAvailable);
+      await update.check();
+      await update.check();
+      const answer = {
+        'installer': 'com.android.vending',
+        'availability': 'updateNotAvailable',
+        'install_status': 'unknown',
+        'flexible_allowed': true,
+        'version_code': 42,
+      };
+      expect(answers, [answer, answer]);
     });
 
     test('offers nothing when a flexible update is not allowed', () async {
@@ -145,6 +206,10 @@ void main() {
       await update.check();
       expect(update.value, available);
       expect(errors.single.code, 'TASK_FAILURE');
+      expect(answers.last, {
+        'installer': 'com.android.vending',
+        'error': 'TASK_FAILURE: null',
+      });
     });
   });
 
