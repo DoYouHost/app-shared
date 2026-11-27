@@ -1,0 +1,21 @@
+name: app_update
+description: >-
+  Whether Google Play has a newer version of the application, and the flexible
+  in-app update that fetches and installs it. No UI.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  in_app_update: ^5.0.0
+  # Only for the installer's name: Play is asked about Play installs alone.
+  package_info_plus: ^9.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
