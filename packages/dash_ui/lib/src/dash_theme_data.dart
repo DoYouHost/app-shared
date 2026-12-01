@@ -234,8 +234,9 @@ ThemeData buildDashThemeData(
     switchTheme: SwitchThemeData(
       // Off is drawn as Material 3 draws it, a thumb and an outline of one
       // mid-contrast ink: its own `outline` role is a ~5% border here, which
-      // left the control at 1.15:1. A disabled one falls back to Material's
-      // faded defaults, or it would look like one that can be tapped.
+      // left the control at 1.15:1. Disabled and off, thumb and outline fall
+      // back to Material's faded defaults, or it would look like one to tap.
+      // Disabled and on keeps the accent.
       thumbColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? t.accent
