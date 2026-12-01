@@ -153,6 +153,41 @@ void main() {
     handle.dispose();
   });
 
+  // The theme already fades a disabled switch. Dimmed a second time with the
+  // row, its position could not be made out on a dark theme.
+  testWidgets('a disabled row dims its words and leaves the switch alone', (
+    tester,
+  ) async {
+    for (final enabled in [true, false]) {
+      await pumpPhone(
+        tester,
+        Scaffold(
+          body: SettingsSwitchRow(
+            tag: 'settings.row',
+            title: 'Keep the bed warm',
+            subtitle: 'Between two chamber-heated prints',
+            value: true,
+            onChanged: enabled ? (_) {} : null,
+          ),
+        ),
+      );
+
+      double dimming(Finder of) => tester
+          .widgetList<Opacity>(
+            find.ancestor(of: of, matching: find.byType(Opacity)),
+          )
+          .fold(1, (all, dim) => all * dim.opacity);
+
+      expect(dimming(find.byType(Switch)), 1, reason: 'enabled: $enabled');
+      for (final words in [
+        'Keep the bed warm',
+        'Between two chamber-heated prints',
+      ]) {
+        expect(dimming(find.text(words)), enabled ? 1 : 0.5, reason: words);
+      }
+    }
+  });
+
   testWidgets('a slider announces what it sets, not a bare number', (
     tester,
   ) async {

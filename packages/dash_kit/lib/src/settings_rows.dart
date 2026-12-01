@@ -70,9 +70,11 @@ class SettingsCard extends StatelessWidget {
 /// Title/subtitle row with a green pill switch on the right, replacing
 /// [SwitchListTile] to match the Dash card look.
 ///
-/// A null [onChanged] both disables and dims it: every screen using this has a
-/// row whose setting is real but currently has no effect, and greying it is how
-/// that is said without taking the value off the screen.
+/// A null [onChanged] disables it and greys it out: every screen using this has
+/// a row whose setting is real but currently has no effect, and greying it is
+/// how that is said without taking the value off the screen. The row dims its
+/// words; the switch fades through the theme, and dimming it as well left a
+/// dark theme's disabled one with no visible position.
 class SettingsSwitchRow extends StatelessWidget {
   const SettingsSwitchRow({
     super.key,
@@ -96,33 +98,33 @@ class SettingsSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = DashTokens.of(context);
     final enabled = onChanged != null;
-    return Opacity(
-      opacity: enabled ? 1 : 0.5,
-      // No `MergeSemantics` here, though the row looks like the case for it.
-      // `Semantics(identifier:)` merges the title and the sentence under it
-      // into the tappable node already; wrapping the lot in `MergeSemantics`
-      // moved the identifier onto a node of its own and left the label on
-      // another — the exact split `logTag` warns about, which costs the log the
-      // ability to say which row was pressed. The switch's state goes on that
-      // same node instead and the switch itself is hidden from a reader, which
-      // is how `SwitchListTile` presents itself: one stop, "title, switch, on",
-      // not a second, nameless "switch, on".
-      child: logTag(
-        tag,
-        Semantics(
-          toggled: value,
-          enabled: enabled,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(DashRadius.lg),
-            onTap: enabled ? () => onChanged!(!value) : null,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: DashSpace.md,
-                vertical: DashSpace.md,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
+    // No `MergeSemantics` here, though the row looks like the case for it.
+    // `Semantics(identifier:)` merges the title and the sentence under it
+    // into the tappable node already; wrapping the lot in `MergeSemantics`
+    // moved the identifier onto a node of its own and left the label on
+    // another — the exact split `logTag` warns about, which costs the log the
+    // ability to say which row was pressed. The switch's state goes on that
+    // same node instead and the switch itself is hidden from a reader, which
+    // is how `SwitchListTile` presents itself: one stop, "title, switch, on",
+    // not a second, nameless "switch, on".
+    return logTag(
+      tag,
+      Semantics(
+        toggled: value,
+        enabled: enabled,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(DashRadius.lg),
+          onTap: enabled ? () => onChanged!(!value) : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: DashSpace.md,
+              vertical: DashSpace.md,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Opacity(
+                    opacity: enabled ? 1 : 0.5,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -133,16 +135,16 @@ class SettingsSwitchRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: DashSpace.md),
-                  ExcludeSemantics(
-                    child: Switch(
-                      value: value,
-                      onChanged: onChanged,
-                      activeThumbColor: t.accent,
-                    ),
+                ),
+                const SizedBox(width: DashSpace.md),
+                ExcludeSemantics(
+                  child: Switch(
+                    value: value,
+                    onChanged: onChanged,
+                    activeThumbColor: t.accent,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
