@@ -232,15 +232,29 @@ ThemeData buildDashThemeData(
       ),
     ),
     switchTheme: SwitchThemeData(
+      // Off is drawn as Material 3 draws it, a thumb and an outline of one
+      // mid-contrast ink: its own `outline` role is a ~5% border here, which
+      // left the control at 1.15:1. A disabled one falls back to Material's
+      // faded defaults, or it would look like one that can be tapped.
       thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? t.accent : null,
+        (states) => states.contains(WidgetState.selected)
+            ? t.accent
+            : states.contains(WidgetState.disabled)
+            ? null
+            : t.textTertiary,
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? t.accent.withValues(alpha: DashAlpha.outline)
             : t.subCard,
       ),
-      trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? Colors.transparent
+            : states.contains(WidgetState.disabled)
+            ? null
+            : t.textTertiary,
+      ),
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(

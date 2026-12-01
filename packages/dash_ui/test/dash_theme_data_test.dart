@@ -100,6 +100,35 @@ void main() {
     );
   }
 
+  for (final (name, brand) in [('green', green), ('gold', gold)]) {
+    for (final brightness in Brightness.values) {
+      final t = DashTokens.resolve(brightness, brand);
+      final theme = buildDashThemeData(brightness, brand: brand).switchTheme;
+
+      // WCAG 1.4.11 asks 3:1 of a control. The worst of every surface covers
+      // the thumb on its sub-card track and the outline on a card.
+      test('$name ${brightness.name}: a switch that is off can be seen', () {
+        for (final colour in [theme.thumbColor, theme.trackOutlineColor]) {
+          final off = colour!.resolve({})!;
+          expect(dashWorstContrast(off, t), greaterThanOrEqualTo(3));
+        }
+      });
+
+      test('$name ${brightness.name}: a disabled switch that is off is left to '
+          'Material, so it does not look like one to tap', () {
+        for (final colour in [theme.thumbColor, theme.trackOutlineColor]) {
+          expect(colour!.resolve({WidgetState.disabled}), isNull);
+        }
+      });
+
+      test('$name ${brightness.name}: a switch that is on has no outline', () {
+        const on = {WidgetState.selected};
+        expect(theme.thumbColor!.resolve(on), t.accent);
+        expect(theme.trackOutlineColor!.resolve(on), Colors.transparent);
+      });
+    }
+  }
+
   for (final scale in [1.0, 1.5, 2.0]) {
     testWidgets('the icon in a button grows with the text at $scale', (
       tester,
