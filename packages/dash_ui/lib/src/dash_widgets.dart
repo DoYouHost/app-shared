@@ -37,7 +37,6 @@ AppBar dashAppBar(
 }) {
   final t = DashTokens.of(context);
   return AppBar(
-    backgroundColor: Colors.transparent,
     elevation: 0,
     scrolledUnderElevation: 0,
     automaticallyImplyLeading: automaticallyImplyLeading,

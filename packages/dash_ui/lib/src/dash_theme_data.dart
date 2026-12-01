@@ -64,7 +64,13 @@ ThemeData buildDashThemeData(
     ),
     dividerTheme: DividerThemeData(color: t.hairline, thickness: 1, space: 1),
     appBarTheme: AppBarTheme(
-      backgroundColor: Colors.transparent,
+      // Nothing is painted either way, but Material picks the status bar icons
+      // from this colour, whatever its alpha. `Colors.transparent` is a
+      // transparent black, which left white icons on every light screen. A bar
+      // over a light ground must not pass that itself.
+      backgroundColor: brightness == Brightness.light
+          ? const Color(0x00FFFFFF)
+          : Colors.transparent,
       foregroundColor: t.textPrimary,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -234,26 +240,28 @@ ThemeData buildDashThemeData(
     switchTheme: SwitchThemeData(
       // Off is drawn as Material 3 draws it, a thumb and an outline of one
       // mid-contrast ink: its own `outline` role is a ~5% border here, which
-      // left the control at 1.15:1. Disabled and off, thumb and outline fall
-      // back to Material's faded defaults, or it would look like one to tap.
-      // Disabled and on keeps the accent.
+      // left the control at 1.15:1. A disabled one, on or off, falls back to
+      // Material's faded defaults, or it would look like one that can be
+      // tapped.
       thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? t.accent
-            : states.contains(WidgetState.disabled)
+        (states) => states.contains(WidgetState.disabled)
             ? null
+            : states.contains(WidgetState.selected)
+            ? t.accent
             : t.textTertiary,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
+        (states) => states.contains(WidgetState.disabled)
+            ? null
+            : states.contains(WidgetState.selected)
             ? t.accent.withValues(alpha: DashAlpha.outline)
             : t.subCard,
       ),
       trackOutlineColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? Colors.transparent
-            : states.contains(WidgetState.disabled)
+        (states) => states.contains(WidgetState.disabled)
             ? null
+            : states.contains(WidgetState.selected)
+            ? Colors.transparent
             : t.textTertiary,
       ),
     ),

@@ -1,4 +1,5 @@
 import 'package:dash_ui/dash_ui.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -114,10 +115,19 @@ void main() {
         }
       });
 
-      test('$name ${brightness.name}: a disabled switch that is off is left to '
+      test('$name ${brightness.name}: a disabled switch, on or off, is left to '
           'Material, so it does not look like one to tap', () {
-        for (final colour in [theme.thumbColor, theme.trackOutlineColor]) {
-          expect(colour!.resolve({WidgetState.disabled}), isNull);
+        for (final states in [
+          {WidgetState.disabled},
+          {WidgetState.disabled, WidgetState.selected},
+        ]) {
+          for (final colour in [
+            theme.thumbColor,
+            theme.trackColor,
+            theme.trackOutlineColor,
+          ]) {
+            expect(colour!.resolve(states), isNull, reason: '$states');
+          }
         }
       });
 
@@ -127,6 +137,71 @@ void main() {
         expect(theme.trackOutlineColor!.resolve(on), Colors.transparent);
       });
     }
+  }
+
+  Future<SystemUiOverlayStyle> statusBarOf(
+    WidgetTester tester,
+    Brightness brightness,
+    AppBar Function(BuildContext) bar,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDashThemeData(brightness, brand: green),
+        home: Builder(builder: (context) => Scaffold(appBar: bar(context))),
+      ),
+    );
+    return tester
+        .widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+          ),
+        )
+        .value;
+  }
+
+  for (final brightness in Brightness.values) {
+    // The icons are the other brightness of the ground they sit on.
+    final icons = brightness == Brightness.light
+        ? Brightness.dark
+        : Brightness.light;
+    for (final (what, bar) in <(String, AppBar Function(BuildContext))>[
+      ('the screen chrome', (context) => dashAppBar(context, title: 'T')),
+      ('a bare AppBar', (_) => AppBar()),
+    ]) {
+      testWidgets('${brightness.name}: $what asks for status icons that read '
+          'on it, and paints nothing', (tester) async {
+        final style = await statusBarOf(tester, brightness, bar);
+
+        expect(style.statusBarIconBrightness, icons);
+        // iOS names the ground rather than the icons.
+        expect(style.statusBarBrightness, brightness);
+        expect(style.statusBarColor!.a, 0);
+        final painted = tester.widget<Material>(
+          find
+              .descendant(
+                of: find.byType(AppBar),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        expect(painted.color!.a, 0);
+      });
+    }
+
+    // The theme must not pin a style: a camera or a photo viewer keeps the
+    // white icons Material gives a black bar.
+    testWidgets('${brightness.name}: a black bar keeps white status icons', (
+      tester,
+    ) async {
+      final style = await statusBarOf(
+        tester,
+        brightness,
+        (_) => AppBar(backgroundColor: Colors.black),
+      );
+
+      expect(style.statusBarIconBrightness, Brightness.light);
+    });
   }
 
   for (final scale in [1.0, 1.5, 2.0]) {
