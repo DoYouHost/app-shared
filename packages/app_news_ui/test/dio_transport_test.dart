@@ -377,6 +377,89 @@ void main() {
       expect(r.body, hasLength(8 * 16384));
     });
 
+    test('progress is the running total, ending at the whole body', () async {
+      server.handler = (r) async {
+        r.response.headers.chunkedTransferEncoding = true;
+        for (var i = 0; i < 4; i++) {
+          r.response.add(List.filled(16384, 65));
+          await r.response.flush();
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+        }
+        await r.response.close();
+      };
+      final seen = <int>[];
+      final r = await transport(
+        server.uri,
+        maxBytes: 200000,
+        onProgress: seen.add,
+      );
+      expect(seen, isNotEmpty);
+      expect(seen, orderedEquals([...seen]..sort()), reason: 'never goes back');
+      expect(seen.last, r.body!.length);
+      expect(r.body, hasLength(4 * 16384));
+    });
+
+    test(
+      'a Cancel while the body arrives stops it and closes the socket',
+      () async {
+        server.handler = endlessBody;
+        final cancel = NewsCancel();
+        var received = 0;
+        final run = transport(
+          server.uri,
+          maxBytes: 1 << 30,
+          cancel: cancel,
+          onProgress: (n) {
+            received = n;
+            if (n > 50000) cancel.cancel();
+          },
+        );
+        await expectLater(
+          run,
+          throwsA(
+            isA<TransportException>().having(
+              (e) => e.message,
+              'message',
+              'cancelled',
+            ),
+          ),
+        );
+        expect(received, greaterThan(50000));
+        expect(await closedByClient(), isTrue);
+      },
+    );
+
+    test(
+      'a Cancel while the host has not yet answered stops the wait',
+      () async {
+        final quiet = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        final held = <Socket>[];
+        quiet.listen(held.add);
+        final cancel = NewsCancel();
+        final run = transport(
+          Uri.parse('http://127.0.0.1:${quiet.port}/x'),
+          maxBytes: 100,
+          cancel: cancel,
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        cancel.cancel();
+        await expectLater(run, throwsA(isA<TransportException>()));
+        for (final s in held) {
+          s.destroy();
+        }
+        await quiet.close();
+      },
+    );
+
+    test('already cancelled: nothing is sent', () async {
+      final cancel = NewsCancel()..cancel();
+      await expectLater(
+        transport(server.uri, maxBytes: 100, cancel: cancel),
+        throwsA(isA<TransportException>()),
+      );
+      expect(server.seen, isEmpty);
+    });
+
     test('two ETag headers are not a crash', () async {
       server.handler = (r) async {
         r.response.headers.add('etag', '"a"');

@@ -44,12 +44,20 @@ class FakeNet {
   final calls = <Call>[];
   final answers = <String, Object>{};
 
+  /// What the last request was handed to report progress and to be stopped.
+  void Function(int received)? progress;
+  NewsCancel? cancelled;
+
   Future<FeedResponse> call(
     Uri uri, {
     String? etag,
     required int maxBytes,
+    void Function(int received)? onProgress,
+    NewsCancel? cancel,
   }) async {
     calls.add(Call(uri, etag, maxBytes));
+    progress = onProgress;
+    cancelled = cancel;
     final answer = answers[uri.toString()] ?? answers[uri.origin];
     if (answer == null) throw const TransportException('no route');
     final value = answer is Object Function() ? answer() : answer;
@@ -628,7 +636,8 @@ void main() {
           appId: appId,
           keys: [_key.publicKey],
           bases: [_a],
-          transport: (uri, {etag, required maxBytes}) => answer.future,
+          transport: (uri, {etag, required maxBytes, onProgress, cancel}) =>
+              answer.future,
           store: store,
           now: () => first.clock,
         );
@@ -884,6 +893,105 @@ void main() {
       expect(back.checkedAt, DateTime.utc(2026, 12, 9, 12));
       expect(back.mirrors, ['https://m.example']);
       expect(back.feedText, '{}');
+    });
+  });
+
+  group('fetchFile progress and cancel', () {
+    late Fixture f;
+    late NewsPost post;
+    late NewsFile file;
+    late Uint8List bytes;
+
+    setUp(() async {
+      f = Fixture();
+      bytes = Uint8List.fromList(List.generate(2000, (i) => i % 256));
+      file = NewsFile(
+        path: 'clip.bin',
+        sha256: sha256Of(bytes),
+        size: bytes.length,
+      );
+      final feed = feedOf([
+        postJson(
+          texts: {
+            'en': {'title': 'Hello', 'body': fileJson('en.html')},
+          },
+        ),
+      ]);
+      post = feed.posts.single;
+      f.net.answers[_a.origin] = ok(feedBytes(serial: 5, posts: [postJson()]));
+      await f.client.refresh();
+    });
+
+    test('hands the callbacks to the transport it reads from', () async {
+      var seen = -1;
+      final cancel = NewsCancel();
+      f.net.answers[_a.origin] = ok(bytes);
+      await f.client.fetchFile(
+        post,
+        file,
+        onProgress: (n) => seen = n,
+        cancel: cancel,
+      );
+      expect(f.net.progress, isNotNull);
+      f.net.progress!(500);
+      expect(seen, 500);
+      expect(identical(f.net.cancelled, cancel), isTrue);
+    });
+
+    test(
+      'a download cancelled while it runs ends the search at once',
+      () async {
+        final cancel = NewsCancel();
+        f.net.calls.clear();
+        f.net.answers[_a.origin] = () {
+          cancel.cancel();
+          throw const TransportException('cancelled');
+        };
+        f.net.answers[_b.origin] = ok(bytes);
+        await expectLater(
+          f.client.fetchFile(post, file, cancel: cancel),
+          throwsA(isA<NewsCancelled>()),
+        );
+        expect(f.net.hosts, [
+          'a.example',
+        ], reason: 'the next host is not asked');
+      },
+    );
+
+    test(
+      'cancelled while the last host is read is a cancel, not a failure',
+      () async {
+        final cancel = NewsCancel();
+        f.net.answers[_a.origin] = const TransportException('down');
+        f.net.answers[_b.origin] = () {
+          cancel.cancel();
+          throw const TransportException('cancelled');
+        };
+        await expectLater(
+          f.client.fetchFile(post, file, cancel: cancel),
+          throwsA(isA<NewsCancelled>()),
+        );
+      },
+    );
+
+    test('cancelled before it starts, nothing is requested', () async {
+      final cancel = NewsCancel()..cancel();
+      f.net.calls.clear();
+      await expectLater(
+        f.client.fetchFile(post, file, cancel: cancel),
+        throwsA(isA<NewsCancelled>()),
+      );
+      expect(f.net.calls, isEmpty);
+    });
+
+    test('a failing host is still gone past when nobody cancelled', () async {
+      final cancel = NewsCancel();
+      f.net.calls.clear();
+      f.net.answers[_a.origin] = const TransportException('down');
+      f.net.answers[_b.origin] = ok(bytes);
+      final got = await f.client.fetchFile(post, file, cancel: cancel);
+      expect(got, bytes);
+      expect(f.net.hosts, ['a.example', 'b.example']);
     });
   });
 

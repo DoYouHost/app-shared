@@ -10,6 +10,12 @@ import 'package:html/parser.dart' as html_parser;
 /// the poster is handed to the application, which downloads the file and plays it.
 const newsVideoScheme = 'news-video';
 
+/// The link a video's poster carries. Encoded per segment, as a URL: the engine
+/// would do it anyway, and what comes back through [classifyBodyTap] is then what
+/// was written here.
+String newsVideoHref(String path) =>
+    '$newsVideoScheme:${path.split('/').map(Uri.encodeComponent).join('/')}';
+
 /// What a navigation inside the prepared page asks for.
 sealed class BodyTap {
   const BodyTap();
@@ -325,9 +331,8 @@ void _video(
   final label = _attributeEscape.convert(v.attributes['title'] ?? 'Play video');
   // Encoded per segment, as a URL: the engine would do it anyway, and what comes
   // back through [classifyBodyTap] is then what was written here.
-  final href = path.split('/').map(Uri.encodeComponent).join('/');
   out.write(
-    '<a class="news-video" href="$newsVideoScheme:$href" title="$label">',
+    '<a class="news-video" href="${newsVideoHref(path)}" title="$label">',
   );
   out.write(
     poster == null
@@ -362,10 +367,15 @@ String? _localPath(String? raw) {
 String? _dataUri(String? raw, Uint8List? Function(String) image) {
   final path = _localPath(raw);
   if (path == null) return null;
-  final mime = _mime[path.split('.').last.toLowerCase()];
   final bytes = image(path);
-  if (mime == null || bytes == null) return null;
-  return 'data:$mime;base64,${base64Encode(bytes)}';
+  return bytes == null ? null : newsImageDataUri(path, bytes);
+}
+
+/// [bytes] of the picture file at [path] as a `data:` URI the page can show, or
+/// `null` when the extension is not a picture type the page takes (SVG is not).
+String? newsImageDataUri(String path, Uint8List bytes) {
+  final mime = _mime[path.split('.').last.toLowerCase()];
+  return mime == null ? null : 'data:$mime;base64,${base64Encode(bytes)}';
 }
 
 /// CSS that could make the page fetch something, or run something, is refused whole.

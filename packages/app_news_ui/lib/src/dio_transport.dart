@@ -40,19 +40,24 @@ class DioNewsTransport {
     Uri uri, {
     String? etag,
     required int maxBytes,
+    void Function(int received)? onProgress,
+    NewsCancel? cancel,
   }) async {
     if (uri.scheme != 'https' && !(allowPlainHttp && uri.scheme == 'http')) {
       throw const TransportException('only https is fetched');
     }
     // Every way out but a finished body cancels: with only the listener dropped,
-    // Dio goes on reading and decompressing the socket in the background.
-    final cancel = CancelToken();
+    // Dio goes on reading and decompressing the socket in the background. The
+    // user's Cancel takes the same road, and a token cancelled before the first
+    // byte is refused by Dio before a request is made.
+    final token = CancelToken();
+    unawaited(cancel?.whenCancelled.then((_) => token.cancel('cancelled')));
     final Response<ResponseBody> response;
     try {
       response = await _dio
           .getUri<ResponseBody>(
             uri,
-            cancelToken: cancel,
+            cancelToken: token,
             options: Options(
               responseType: ResponseType.stream,
               followRedirects: false,
@@ -69,7 +74,7 @@ class DioNewsTransport {
           .timeout(
             timeout,
             onTimeout: () {
-              cancel.cancel('timed out');
+              token.cancel('timed out');
               throw const TransportException('timed out');
             },
           );
@@ -82,7 +87,7 @@ class DioNewsTransport {
     final etagHeader = response.headers.value('etag');
     if (status != 200) {
       // Nothing of the body is wanted.
-      cancel.cancel('not wanted');
+      token.cancel('not wanted');
       unawaited(stream.listen((_) {}, onError: (_) {}).cancel());
       return FeedResponse(status, etag: etagHeader);
     }
@@ -91,7 +96,7 @@ class DioNewsTransport {
       response.headers.value('content-length') ?? '',
     );
     if (declared != null && declared > maxBytes) {
-      cancel.cancel('too large');
+      token.cancel('too large');
       unawaited(stream.listen((_) {}, onError: (_) {}).cancel());
       throw const TransportException('larger than asked for');
     }
@@ -101,6 +106,7 @@ class DioNewsTransport {
     sub = stream.listen(
       (chunk) {
         body.add(chunk);
+        onProgress?.call(body.length);
         if (body.length > maxBytes) {
           sub.cancel();
           if (!done.isCompleted) {
@@ -135,7 +141,7 @@ class DioNewsTransport {
       await done.future;
     } catch (_) {
       // Whatever went wrong, the socket is not to be left open behind it.
-      cancel.cancel('failed');
+      token.cancel('failed');
       rethrow;
     }
     return FeedResponse(status, body: body.takeBytes(), etag: etagHeader);

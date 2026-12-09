@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -27,14 +28,41 @@ class TransportException implements Exception {
   String toString() => 'TransportException: $message';
 }
 
+/// The user's Cancel for a download that has begun.
+class NewsCancel {
+  final _done = Completer<void>();
+
+  bool get isCancelled => _done.isCompleted;
+
+  /// Completes when [cancel] is called, so a transport can stop at once, not at
+  /// the next chunk a stalled host may never send.
+  Future<void> get whenCancelled => _done.future;
+
+  void cancel() {
+    if (!_done.isCompleted) _done.complete();
+  }
+}
+
+/// A download stopped by its [NewsCancel]. Not a failure of any host.
+class NewsCancelled implements Exception {
+  const NewsCancelled();
+
+  @override
+  String toString() => 'NewsCancelled';
+}
+
 /// A GET. [maxBytes] is a hard ceiling the transport has to enforce while it
 /// reads, not after: a host that lies about its size must not be able to fill
-/// memory. [etag] goes out as `If-None-Match`.
+/// memory. [etag] goes out as `If-None-Match`. [onProgress] is told the bytes
+/// received so far; [cancel] stops the request, which then throws a
+/// [TransportException].
 typedef NewsTransport =
     Future<FeedResponse> Function(
       Uri uri, {
       String? etag,
       required int maxBytes,
+      void Function(int received)? onProgress,
+      NewsCancel? cancel,
     });
 
 enum NewsRefreshOutcome {
@@ -297,16 +325,30 @@ class NewsClient {
   }
 
   /// The bytes of [file] of [post], from the first host that has them intact.
-  Future<Uint8List> fetchFile(NewsPost post, NewsFile file) async {
+  ///
+  /// [onProgress] hears the bytes received of the host being read; a host that
+  /// fails restarts it from zero. [cancel] ends the whole search with a
+  /// [NewsCancelled]: the next host is not tried, a cancelled download is not a
+  /// bad one.
+  Future<Uint8List> fetchFile(
+    NewsPost post,
+    NewsFile file, {
+    void Function(int received)? onProgress,
+    NewsCancel? cancel,
+  }) async {
     await load();
     for (final base in _hosts(_state!)) {
+      if (cancel?.isCancelled ?? false) throw const NewsCancelled();
       final FeedResponse response;
       try {
         response = await transport(
           postFileUri(base, appId, post, file),
           maxBytes: file.size,
+          onProgress: onProgress,
+          cancel: cancel,
         );
       } on TransportException {
+        if (cancel?.isCancelled ?? false) throw const NewsCancelled();
         continue;
       }
       final body = response.body;
