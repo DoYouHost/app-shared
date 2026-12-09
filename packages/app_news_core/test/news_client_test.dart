@@ -127,6 +127,29 @@ void main() {
       },
     );
 
+    test(
+      'a refresh sees what another client of the same store has written',
+      () async {
+        final f = Fixture(bases: [_a]);
+        f.net.answers[_a.origin] = ok(feedBytes(serial: 1));
+        await f.client.refresh();
+
+        // The service's isolate, an hour on.
+        f.clock = f.clock.add(const Duration(hours: 1));
+        final other = f.restart();
+        f.net.answers[_a.origin] = ok(feedBytes(serial: 2));
+        await other.refresh();
+        final asked = f.net.calls.length;
+
+        f.clock = f.clock.add(const Duration(minutes: 5));
+        final r = await f.client.refresh();
+
+        expect(r.outcome, NewsRefreshOutcome.tooSoon);
+        expect(r.feed!.serial, 2, reason: 'what the other one found');
+        expect(f.net.calls.length, asked, reason: 'and nobody is asked again');
+      },
+    );
+
     test('does nothing sooner than the interval, unless forced', () async {
       final f = Fixture(bases: [_a]);
       f.net.answers[_a.origin] = ok(feedBytes());

@@ -216,6 +216,11 @@ class NewsClient {
   }
 
   Future<NewsRefresh> _refresh(bool force) async {
+    // Read again, not taken from memory: another isolate of the same application
+    // (the service's hourly check) writes the same store, and a client that kept
+    // the state it read at start would ask again at once and never show what that
+    // check found.
+    _loading = null;
     await load();
     final state = _state!;
     final checked = state.checkedAt;
