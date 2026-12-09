@@ -1,0 +1,29 @@
+name: app_news_core
+description: >-
+  The signed news feed an application reads from news.doyouhost.dev: canonical
+  JSON, the hybrid Ed25519 + ML-DSA-87 signature check, the payload, targeting by
+  app version, the language pick and the link allow-list, and a client that
+  fetches it from several hosts. The transport and the storage are the
+  application's: no network, no storage, no UI.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  # SHA-256: the key id and the digest of every file a post names.
+  crypto: ^3.0.6
+  # Ed25519, synchronous. Pinned exactly, with pqcrypto: they are the whole trust
+  # in a feed, neither has an outside audit, and a version moves here on purpose,
+  # after the vectors in test/ pass against it.
+  pinenacl: 0.6.0
+  # ML-DSA-87, pure Dart. Verifies a signature made by OpenSSL 3.6
+  # (test/fixtures/openssl_mldsa87.json); the other direction, OpenSSL verifying
+  # a signature from here, was checked by hand once and is not in the tests.
+  pqcrypto: 0.4.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
