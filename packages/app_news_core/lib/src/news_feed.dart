@@ -22,7 +22,7 @@ final _postId = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
 
 /// A path relative to the post's own folder. Nothing that could leave it, name
 /// another host or smuggle a scheme or an encoded `..`.
-bool _safePath(String p) {
+bool isSafeFilePath(String p) {
   if (p.isEmpty || p.length > 200 || p.startsWith('/')) return false;
   if (p.codeUnits.any((c) => c < 0x20 || c == 0x7f)) return false;
   if (p.contains(RegExp(r'[\\:?#%]'))) return false;
@@ -41,7 +41,7 @@ class NewsFile {
   static NewsFile? tryFromJson(Object? json) {
     if (json is! Map) return null;
     final path = json['path'], digest = json['sha256'], size = json['size'];
-    if (path is! String || !_safePath(path)) return null;
+    if (path is! String || !isSafeFilePath(path)) return null;
     if (digest is! String || !_sha256.hasMatch(digest)) return null;
     if (size is! int || size < 0) return null;
     return NewsFile(path: path, sha256: digest.toLowerCase(), size: size);

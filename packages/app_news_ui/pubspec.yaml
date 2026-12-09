@@ -1,0 +1,30 @@
+name: app_news_ui
+description: >-
+  What an application needs around app_news_core to show its news: the Dio
+  transport that holds a feed to a byte ceiling, the on-disk state, and the
+  cleaning of a post's HTML before a WebView sees it.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # By git ref at the ref the applications pin, for the reason `app_diagnostics`
+  # gives; `pubspec_overrides.yaml` points it at the checkout for this repo's tests.
+  app_news_core:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.14.16
+      path: packages/app_news_core
+  dio: ^5.7.0
+  # A real HTML parser: a post is cleaned by what it is allowed to contain, never
+  # by patterns over its text.
+  html: ^0.15.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
