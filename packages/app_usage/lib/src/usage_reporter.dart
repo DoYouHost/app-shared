@@ -176,10 +176,13 @@ class UsageReporter {
 
   // Writes go one after the other and each takes the state as it is when its turn
   // comes, so a slow write of an older answer can never land after a newer one.
-  Future<void> _saving = Future.value();
+  // Null until the first write, not an already completed future: one made when the
+  // reporter is built would belong to whatever zone that was, and a test running
+  // on fake time would never see its callbacks run.
+  Future<void>? _saving;
 
   Future<void> _save() {
-    final write = _saving.then(
+    final write = (_saving ?? Future<void>.value()).then(
       (_) => storage.write(
         jsonEncode({'consent': _consent.name, 'days': _ledger.toJson()}),
       ),

@@ -26,6 +26,23 @@ void main() {
     await reporter.setConsent(UsageConsent.granted);
   }
 
+  // Made in setUp, outside the fake-time zone a widget test runs its body in: a
+  // future the reporter had already completed there would hand its callbacks to
+  // the real event loop, which a pump never turns.
+  testWidgets(
+    'a reporter built before the test body still saves under fake time',
+    (tester) async {
+      var done = false;
+      unawaited(
+        reporter.setConsent(UsageConsent.granted).then((_) => done = true),
+      );
+      await tester.pump();
+
+      expect(done, isTrue);
+      expect(storage.value, contains('"consent":"granted"'));
+    },
+  );
+
   test('before an answer nothing is recorded and nothing is sent', () async {
     await reporter.load();
     withClock(Clock.fixed(monday), () => reporter.use('screen:/queue'));
