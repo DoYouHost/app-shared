@@ -280,6 +280,32 @@ void main() {
       },
     );
 
+    test('two answers of no in a row leave no emptying behind', () async {
+      await twoDaysOfThree();
+      await reporter.setConsent(UsageConsent.granted);
+
+      // Only the first emptying is held; the second would finish well before it
+      // and, taking the marker with it, let a flush in while the first still runs.
+      final first = Completer<void>();
+      var calls = 0;
+      transport.duringDiscard = () async {
+        if (calls++ == 0) await first.future;
+      };
+      final one = reporter.setConsent(UsageConsent.denied);
+      final two = reporter.setConsent(UsageConsent.unknown);
+      await Future<void>.delayed(Duration.zero);
+      await reporter.setConsent(UsageConsent.granted);
+      withClock(Clock.fixed(monday), () => reporter.use('screen:/new'));
+
+      final next = withClock(Clock.fixed(tuesday), reporter.flush);
+      await Future<void>.delayed(Duration.zero);
+      first.complete();
+      await Future.wait([one, two, next]);
+
+      expect(transport.queued, ['screen:/new']);
+      expect(transport.wiped, isNot(contains('screen:/new')));
+    });
+
     test(
       'withdrawing and agreeing again does not send the dropped day',
       () async {

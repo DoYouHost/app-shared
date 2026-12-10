@@ -76,7 +76,7 @@ class UsageReporter {
     _epoch++;
     if (value != UsageConsent.granted) {
       _ledger.clear();
-      final emptying = _discarding = _discard();
+      final emptying = _discarding = _discard(_discarding);
       try {
         await emptying;
       } finally {
@@ -91,11 +91,20 @@ class UsageReporter {
   // throws out.
   Future<void>? _discarding;
 
-  Future<void> _discard() async {
+  Future<void> _discard(Future<void>? earlier) async {
+    // Taken now, before any await: a flush that starts later waits for this very
+    // emptying, so waiting for that one here would wait for ourselves.
+    final underWay = _flushing;
+    // One emptying at a time, so the marker above is only cleared by the last.
+    try {
+      await earlier;
+    } on Object {
+      // That answer's own failure is not this one's.
+    }
     // A send already under way finishes first, or its event would be queued
     // after the queue was emptied and leave once the user had said no.
     try {
-      await _flushing;
+      await underWay;
     } on Object {
       // The flush's own failure is not the answer's.
     }
