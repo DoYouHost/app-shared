@@ -5,8 +5,9 @@ import 'usage_reporter.dart';
 ///
 /// The version is the application's to normalise: pass numbers only (`1.3.3`),
 /// never the string a server sent. A server is software the user runs and may
-/// have built themselves, so what it calls itself is input; whatever does not fit
-/// the ledger's alphabet is refused there and not sent.
+/// have built themselves, so what it calls itself is input. The ledger refuses
+/// anything after `server:` that is not dotted numbers, as a second line, not the
+/// first: the application is the one that knows which numbers are the version.
 class UsageServerTracker {
   UsageServerTracker(this.reporter);
 
@@ -16,9 +17,5 @@ class UsageServerTracker {
   /// version cannot collide with a screen, a tap or an action.
   static String idOf(String version) => 'server:$version';
 
-  void note(String version) {
-    // `server:` alone would pass the ledger's alphabet and mean nothing.
-    if (version.isEmpty) return;
-    reporter.use(idOf(version));
-  }
+  void note(String version) => reporter.use(idOf(version));
 }

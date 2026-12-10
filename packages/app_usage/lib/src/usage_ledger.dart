@@ -23,10 +23,25 @@ class UsageLedger {
 
   static final _idShape = RegExp(r'^[A-Za-z0-9_./:\-]+$');
 
+  // A server's version is numbers: a hostname or an address in its place is the
+  // user's own, and the flat alphabet alone would let it through.
+  static final _serverShape = RegExp(r'^server:\d{1,5}(\.\d{1,5}){1,3}$');
+  static final _actionShape = RegExp(r'^action:[A-Z]{3,7}:/');
+
   /// An id carries no user data by construction: a short token from a fixed
-  /// alphabet. Anything else (a space, a query string, a name) is refused.
-  static bool isValidId(String id) =>
-      id.isNotEmpty && id.length <= maxIdLength && _idShape.hasMatch(id);
+  /// alphabet, and for the kinds this package names, the shape of that kind.
+  /// Anything else (a space, a query string, a name, a hostname after `server:`)
+  /// is refused.
+  static bool isValidId(String id) {
+    if (id.isEmpty || id.length > maxIdLength || !_idShape.hasMatch(id)) {
+      return false;
+    }
+    if (id.startsWith('server:')) return _serverShape.hasMatch(id);
+    if (id.startsWith('action:')) return _actionShape.hasMatch(id);
+    if (id.startsWith('screen:')) return id.startsWith('screen:/');
+    if (id.startsWith('tap:')) return id.length > 'tap:'.length;
+    return true;
+  }
 
   final Map<String, Set<String>> _days;
 

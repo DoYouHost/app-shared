@@ -43,6 +43,9 @@ void main() {
     final ids = await sent(() {
       server.note('1.3.3 (my printer farm)');
       server.note('home.example.com?token=abc');
+      server.note('home.example.com');
+      server.note('my-printer-farm');
+      server.note('192.168.1.50:8000');
       server.note('');
       server.note('9' * 60);
     });

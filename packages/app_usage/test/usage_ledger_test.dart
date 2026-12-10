@@ -17,6 +17,26 @@ void main() {
       expect(UsageLedger.isValidId('Kitchen printer'), isFalse);
     });
 
+    test('a server is numbers, never a name or an address', () {
+      expect(UsageLedger.isValidId('server:1.3.3'), isTrue);
+      expect(UsageLedger.isValidId('server:1.2.5.1'), isTrue);
+      expect(UsageLedger.isValidId('server:'), isFalse);
+      expect(UsageLedger.isValidId('server:home.example.com'), isFalse);
+      expect(UsageLedger.isValidId('server:my-printer-farm'), isFalse);
+      expect(UsageLedger.isValidId('server:192.168.1.50:8000'), isFalse);
+      expect(UsageLedger.isValidId('server:1'), isFalse);
+    });
+
+    test('an action, a screen and a tap have the shape of their kind', () {
+      expect(UsageLedger.isValidId('action:POST:/queue/:id/start'), isTrue);
+      expect(UsageLedger.isValidId('action:POST:'), isFalse);
+      expect(UsageLedger.isValidId('action:post:/queue'), isFalse);
+      expect(UsageLedger.isValidId('screen:/queue'), isTrue);
+      expect(UsageLedger.isValidId('screen:queue'), isFalse);
+      expect(UsageLedger.isValidId('tap:queue.add'), isTrue);
+      expect(UsageLedger.isValidId('tap:'), isFalse);
+    });
+
     test('limit 60 chars, limit+1 refused', () {
       expect(UsageLedger.isValidId('a' * 60), isTrue);
       expect(UsageLedger.isValidId('a' * 61), isFalse);

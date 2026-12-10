@@ -62,14 +62,21 @@ void main() {
     late FakeTransport transport;
     late UsageReporter reporter;
 
-    Future<Dio> dio(int status, {RegExp? ignore}) async {
+    Future<Dio> dio(
+      int status, {
+      RegExp? ignore,
+      String baseUrl = 'http://server.test',
+      Set<String> valueAfter = const {},
+    }) async {
       transport = FakeTransport();
       reporter = UsageReporter(storage: FakeStorage(), transport: transport);
       await reporter.load();
       await reporter.setConsent(UsageConsent.granted);
-      return Dio(BaseOptions(baseUrl: 'http://server.test'))
+      return Dio(BaseOptions(baseUrl: baseUrl))
         ..httpClientAdapter = _Adapter(status)
-        ..interceptors.add(UsageActionTracker(reporter, ignore: ignore));
+        ..interceptors.add(
+          UsageActionTracker(reporter, ignore: ignore, valueAfter: valueAfter),
+        );
     }
 
     Future<List<String>> sentAfter(Future<void> Function() act) async {
@@ -109,6 +116,47 @@ void main() {
       });
       expect(ids, ['action:PUT:/settings/queue']);
     });
+
+    test(
+      'the prefix a server is served under never leaves the phone',
+      () async {
+        final client = await dio(
+          200,
+          baseUrl: 'https://home.example.com/my-printers/',
+        );
+        final ids = await sentAfter(() => client.post('/api/v1/queue/7/start'));
+        expect(ids, ['action:POST:/api/v1/queue/:id/start']);
+        expect(ids.single.contains('my-printers'), isFalse);
+      },
+    );
+
+    test('a prefix of two segments goes as well', () async {
+      final client = await dio(200, baseUrl: 'http://h.test/farm/printers');
+      final ids = await sentAfter(() => client.delete('/queue/7'));
+      expect(ids, ['action:DELETE:/queue/:id']);
+    });
+
+    test(
+      'a segment after a value-bearing word is a value, whatever it is',
+      () async {
+        final client = await dio(200, valueAfter: {'attachments'});
+        final ids = await sentAfter(
+          () => client.delete('/projects/5/attachments/readme'),
+        );
+        expect(ids, ['action:DELETE:/projects/:id/attachments/:id']);
+      },
+    );
+
+    test(
+      'without that word it would have gone: the shape is not enough',
+      () async {
+        final client = await dio(200);
+        final ids = await sentAfter(
+          () => client.delete('/projects/5/attachments/readme'),
+        );
+        expect(ids, ['action:DELETE:/projects/:id/attachments/readme']);
+      },
+    );
 
     test('before consent nothing is recorded', () async {
       final client = await dio(200);

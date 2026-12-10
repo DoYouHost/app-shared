@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:app_usage/app_usage.dart';
@@ -184,6 +185,98 @@ void main() {
       await withClock(Clock.fixed(DateTime(2026, 12, 9, 9)), reporter.flush);
 
       expect(transport.sent, isEmpty);
+    });
+  });
+
+  group('while a flush is under way', () {
+    /// A transport whose first send waits for [release].
+    Completer<void> holdFirstSend() {
+      final release = Completer<void>();
+      var held = false;
+      transport.beforeSend = (id) async {
+        if (held) return;
+        held = true;
+        await release.future;
+      };
+      return release;
+    }
+
+    Future<void> twoDaysOfThree() async {
+      await grant();
+      withClock(Clock.fixed(monday), () {
+        reporter.use('screen:/a');
+        reporter.use('screen:/b');
+        reporter.use('screen:/c');
+      });
+    }
+
+    test('withdrawing consent stops the rest of the day', () async {
+      await twoDaysOfThree();
+      final release = holdFirstSend();
+
+      final flush = withClock(Clock.fixed(tuesday), reporter.flush);
+      await Future<void>.delayed(Duration.zero);
+      final denied = reporter.setConsent(UsageConsent.denied);
+      release.complete();
+      await Future.wait([flush, denied]);
+
+      expect(transport.sent.map((e) => e.$1), [
+        'screen:/a',
+      ], reason: 'only the one that was already on its way');
+      expect(
+        transport.sentWhenDiscarded,
+        1,
+        reason: 'the queue is emptied after that send landed, not before',
+      );
+    });
+
+    test(
+      'withdrawing and agreeing again does not send the dropped day',
+      () async {
+        await twoDaysOfThree();
+        final release = holdFirstSend();
+
+        final flush = withClock(Clock.fixed(tuesday), reporter.flush);
+        await Future<void>.delayed(Duration.zero);
+        final denied = reporter.setConsent(UsageConsent.denied);
+        release.complete();
+        await denied;
+        await reporter.setConsent(UsageConsent.granted);
+        await flush;
+
+        expect(transport.sent.map((e) => e.$1), ['screen:/a']);
+        await withClock(Clock.fixed(DateTime(2026, 12, 9, 9)), reporter.flush);
+        expect(transport.sent.map((e) => e.$1), [
+          'screen:/a',
+        ], reason: 'the ledger was emptied by the withdrawal');
+      },
+    );
+
+    test('two callers share one flush, so nothing is sent twice', () async {
+      await twoDaysOfThree();
+      final release = holdFirstSend();
+
+      final first = withClock(Clock.fixed(tuesday), reporter.flush);
+      final second = withClock(Clock.fixed(tuesday), reporter.flush);
+      await Future<void>.delayed(Duration.zero);
+      release.complete();
+      await Future.wait([first, second]);
+
+      expect(transport.sent.map((e) => e.$1), [
+        'screen:/a',
+        'screen:/b',
+        'screen:/c',
+      ]);
+    });
+
+    test('a flush that is finished lets the next one start', () async {
+      await twoDaysOfThree();
+      await withClock(Clock.fixed(tuesday), reporter.flush);
+
+      withClock(Clock.fixed(tuesday), () => reporter.use('screen:/d'));
+      await withClock(Clock.fixed(DateTime(2026, 12, 9, 9)), reporter.flush);
+
+      expect(transport.sent.last.$1, 'screen:/d');
     });
   });
 }

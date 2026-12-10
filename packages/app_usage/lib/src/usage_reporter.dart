@@ -42,6 +42,12 @@ class UsageReporter {
 
   final _standing = <String? Function()>[];
 
+  /// Bumped by every answer. A flush that started under one answer must not go
+  /// on under another: withdrawing and agreeing again empties the ledger, and the
+  /// days the flush still holds are the ones that were thrown away.
+  int _epoch = 0;
+  Future<void>? _flushing;
+
   UsageConsent _consent = UsageConsent.unknown;
   UsageLedger _ledger = UsageLedger.empty();
 
@@ -67,8 +73,16 @@ class UsageReporter {
   /// transport's queue, so nothing recorded before the answer is sent after it.
   Future<void> setConsent(UsageConsent value) async {
     _consent = value;
+    _epoch++;
     if (value != UsageConsent.granted) {
       _ledger.clear();
+      // A send already under way finishes first, or its event would be queued
+      // after the queue was emptied and leave once the user had said no.
+      try {
+        await _flushing;
+      } on Object {
+        // The flush's own failure is not the answer's.
+      }
       await transport.discardQueued();
     }
     await _save();
@@ -104,16 +118,29 @@ class UsageReporter {
 
   /// Sends every finished day, oldest first, and forgets each once handed over.
   /// Stops at the first failure: the rest waits for the next call.
-  Future<void> flush() async {
-    if (_consent != UsageConsent.granted) return;
+  ///
+  /// One at a time: a launch and a resume can both ask, and two loops over the
+  /// same days would queue every event twice.
+  Future<void> flush() => _flushing ??= _flush().whenComplete(() {
+    _flushing = null;
+  });
+
+  Future<void> _flush() async {
+    final epoch = _epoch;
+    bool answered() => _epoch != epoch || _consent != UsageConsent.granted;
+    if (answered()) return;
     for (final (:day, :ids) in _ledger.finishedDays(clock.now())) {
       try {
         for (final id in ids) {
+          // After every await, not once at the door: the user may have taken the
+          // consent back while the previous event was on its way.
+          if (answered()) return;
           await transport.send(id, day: day);
         }
       } on Object {
         return;
       }
+      if (answered()) return;
       _ledger.drop(day);
       await _save();
     }

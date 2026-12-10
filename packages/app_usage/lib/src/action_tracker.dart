@@ -11,10 +11,15 @@ import 'usage_reporter.dart';
 class UsageActionTracker extends Interceptor {
   /// [ignore] is matched against the reduced path and drops what is not the
   /// user's doing: a token refresh, a heartbeat, a polling POST.
-  UsageActionTracker(this.reporter, {this.ignore});
+  UsageActionTracker(this.reporter, {this.ignore, this.valueAfter = const {}});
 
   final UsageReporter reporter;
   final RegExp? ignore;
+
+  /// Route words after which the next segment is a value however it looks: a file
+  /// name with no dot and no capital (`readme`) has the shape of a route word,
+  /// and only the application knows which routes carry one.
+  final Set<String> valueAfter;
 
   static const _reads = {'GET', 'HEAD', 'OPTIONS'};
 
@@ -26,11 +31,32 @@ class UsageActionTracker extends Interceptor {
   /// An allow-list of shape, not a deny-list of ids: a serial number, a UUID, a
   /// file name or a tag all fail `[a-z_-]` and so never reach the event name,
   /// whatever the server calls them. The query string is never part of it.
-  static String reducePath(String path) => path
-      .split('/')
-      .where((s) => s.isNotEmpty)
-      .map((s) => _wordSegment.hasMatch(s) ? s : ':id')
-      .fold('', (acc, s) => '$acc/$s');
+  static String reducePath(String path, {Set<String> valueAfter = const {}}) {
+    final kept = <String>[];
+    var valueNext = false;
+    for (final segment in path.split('/').where((s) => s.isNotEmpty)) {
+      if (valueNext || !_wordSegment.hasMatch(segment)) {
+        kept.add(':id');
+        valueNext = false;
+      } else {
+        kept.add(segment);
+        valueNext = valueAfter.contains(segment);
+      }
+    }
+    return kept.isEmpty ? '' : '/${kept.join('/')}';
+  }
+
+  /// The request's path *below* the base URL. A user may serve the server under a
+  /// prefix of their own choosing (`https://host/my-printers`), which is as much
+  /// the address as the host is and has the shape of a route word: left in, it
+  /// would travel in every event.
+  static String relativePath(RequestOptions options) {
+    final path = options.uri.path;
+    var prefix = Uri.tryParse(options.baseUrl)?.path ?? '';
+    if (prefix.endsWith('/')) prefix = prefix.substring(0, prefix.length - 1);
+    if (prefix.isEmpty || !path.startsWith('$prefix/')) return path;
+    return path.substring(prefix.length);
+  }
 
   static String idOf(String method, String reducedPath) =>
       'action:${method.toUpperCase()}:$reducedPath';
@@ -42,7 +68,7 @@ class UsageActionTracker extends Interceptor {
   ) {
     final options = response.requestOptions;
     if (!_reads.contains(options.method.toUpperCase())) {
-      final path = reducePath(options.uri.path);
+      final path = reducePath(relativePath(options), valueAfter: valueAfter);
       if (!(ignore?.hasMatch(path) ?? false)) {
         reporter.use(idOf(options.method, path));
       }
