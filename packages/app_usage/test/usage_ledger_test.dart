@@ -1,0 +1,105 @@
+import 'package:app_usage/app_usage.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final monday = DateTime(2026, 12, 7, 9);
+  final tuesday = DateTime(2026, 12, 8, 9);
+
+  group('isValidId', () {
+    test('accepts a screen id', () {
+      expect(UsageLedger.isValidId('screen:/orders/:id/edit'), isTrue);
+    });
+
+    test('refuses empty, a space, a query string and a name', () {
+      expect(UsageLedger.isValidId(''), isFalse);
+      expect(UsageLedger.isValidId('screen:/a b'), isFalse);
+      expect(UsageLedger.isValidId('screen:/x?model=P1S'), isFalse);
+      expect(UsageLedger.isValidId('Kitchen printer'), isFalse);
+    });
+
+    test('limit 60 chars, limit+1 refused', () {
+      expect(UsageLedger.isValidId('a' * 60), isTrue);
+      expect(UsageLedger.isValidId('a' * 61), isFalse);
+    });
+  });
+
+  group('mark', () {
+    test('a repeat the same day changes nothing', () {
+      final ledger = UsageLedger.empty();
+      expect(ledger.mark('screen:/queue', monday), isTrue);
+      expect(ledger.mark('screen:/queue', monday), isFalse);
+    });
+
+    test('an invalid id is refused and leaves the ledger empty', () {
+      final ledger = UsageLedger.empty();
+      expect(ledger.mark('has space', monday), isFalse);
+      expect(ledger.isEmpty, isTrue);
+    });
+
+    test('stops at the per-day ceiling, one past it is refused', () {
+      final ledger = UsageLedger.empty();
+      for (var i = 0; i < UsageLedger.maxIdsPerDay; i++) {
+        expect(ledger.mark('id$i', monday), isTrue);
+      }
+      expect(ledger.mark('one_more', monday), isFalse);
+    });
+
+    test('keeps at most maxDays days, dropping the oldest', () {
+      final ledger = UsageLedger.empty();
+      for (var d = 0; d <= UsageLedger.maxDays; d++) {
+        ledger.mark('a', DateTime(2026, 11, 1 + d, 9));
+      }
+      final days = ledger.finishedDays(DateTime(2026, 12, 31));
+      expect(days, hasLength(UsageLedger.maxDays));
+      expect(days.first.day, '2026-11-02');
+    });
+  });
+
+  group('finishedDays', () {
+    test("today's set is not finished, yesterday's is, sorted", () {
+      final ledger = UsageLedger.empty()
+        ..mark('screen:/stats', monday)
+        ..mark('screen:/queue', monday)
+        ..mark('screen:/today', tuesday);
+
+      final finished = ledger.finishedDays(tuesday);
+
+      expect(finished, hasLength(1));
+      expect(finished.single.day, '2026-12-07');
+      expect(finished.single.ids, ['screen:/queue', 'screen:/stats']);
+    });
+
+    test('the day changes at local midnight, not at the hour of the call', () {
+      final ledger = UsageLedger.empty()
+        ..mark('a', DateTime(2026, 12, 7, 23, 59));
+      expect(ledger.finishedDays(DateTime(2026, 12, 7, 23, 59)), isEmpty);
+      expect(ledger.finishedDays(DateTime(2026, 12, 8, 0, 0)), hasLength(1));
+    });
+
+    test('drop forgets the day', () {
+      final ledger = UsageLedger.empty()..mark('a', monday);
+      ledger.drop('2026-12-07');
+      expect(ledger.isEmpty, isTrue);
+    });
+  });
+
+  group('persistence', () {
+    test('round trips', () {
+      final ledger = UsageLedger.empty()
+        ..mark('screen:/b', monday)
+        ..mark('screen:/a', monday);
+      final back = UsageLedger.fromJson(ledger.toJson());
+      expect(back.finishedDays(tuesday).single.ids, ['screen:/a', 'screen:/b']);
+    });
+
+    test('garbage, wrong types and invalid ids read as what is left', () {
+      expect(UsageLedger.decode(null).isEmpty, isTrue);
+      expect(UsageLedger.decode('not json').isEmpty, isTrue);
+      expect(UsageLedger.decode('[1,2]').isEmpty, isTrue);
+      final ledger = UsageLedger.decode(
+        '{"2026-12-07":["ok","has space",3],"2026-12-06":"x","bad":null}',
+      );
+      expect(ledger.finishedDays(tuesday).single.ids, ['ok']);
+    });
+  });
+}

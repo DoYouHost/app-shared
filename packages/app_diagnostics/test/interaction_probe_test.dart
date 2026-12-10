@@ -890,4 +890,162 @@ void main() {
 
     expect(probe.isAttached, isFalse);
   });
+
+  group('onTap', () {
+    late List<String> heard;
+
+    /// Swaps in a probe that reports to [heard], with or without a log.
+    void listen({bool withStore = true, SemanticsIdDecomposer? decompose}) {
+      probe.detach();
+      heard = [];
+      probe = InteractionProbe(
+        store: withStore ? store : null,
+        onTap: heard.add,
+        decompose: decompose ?? noSemanticsIdFields,
+      );
+    }
+
+    Widget button(String? id, {String label = 'Next'}) => Center(
+      child: id == null
+          ? ElevatedButton(onPressed: () {}, child: Text(label))
+          : logTag(id, ElevatedButton(onPressed: () {}, child: Text(label))),
+    );
+
+    testWidgets('hears the identifier of a tapped control', (tester) async {
+      listen();
+      await pumpApp(tester, button('queue.add'));
+
+      await tester.tap(find.text('Next'));
+      await tester.pump();
+
+      expect(heard, ['queue.add']);
+      expect(stop().single['id'], 'queue.add', reason: 'the log is unchanged');
+    });
+
+    testWidgets('works with no log at all, and records nothing', (
+      tester,
+    ) async {
+      listen(withStore: false);
+      await pumpApp(tester, button('queue.add'));
+
+      await tester.tap(find.text('Next'));
+      await tester.pump();
+      probe.detach();
+
+      expect(heard, ['queue.add']);
+      expect(
+        const LineSplitter().convert(store.export()),
+        hasLength(1),
+        reason: 'only the header',
+      );
+    });
+
+    testWidgets('hears each tap, not once', (tester) async {
+      listen();
+      await pumpApp(tester, button('queue.add'));
+
+      await tester.tap(find.text('Next'));
+      await tester.tap(find.text('Next'));
+      await tester.pump();
+      probe.detach();
+
+      expect(heard, ['queue.add', 'queue.add']);
+    });
+
+    testWidgets('hears nothing for a long press', (tester) async {
+      listen();
+      await pumpApp(
+        tester,
+        Center(
+          child: logTag(
+            'card.hold',
+            GestureDetector(onLongPress: () {}, child: const Text('Tile')),
+          ),
+        ),
+      );
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Tile')),
+      );
+      await tester.pump(const Duration(milliseconds: 700));
+      await gesture.up(timeStamp: const Duration(milliseconds: 700));
+      await tester.pump();
+      probe.detach();
+
+      expect(heard, isEmpty);
+    });
+
+    testWidgets('hears nothing for a drag', (tester) async {
+      listen();
+      await pumpApp(tester, button('queue.add'));
+
+      await tester.drag(find.text('Next'), const Offset(150, 0));
+      await tester.pump();
+      probe.detach();
+
+      expect(heard, isEmpty);
+    });
+
+    testWidgets('hears nothing for a control that names nothing', (
+      tester,
+    ) async {
+      listen();
+      await pumpApp(tester, button(null));
+
+      await tester.tap(find.text('Next'));
+      await tester.pump();
+      probe.detach();
+
+      expect(heard, isEmpty);
+    });
+
+    testWidgets('hears nothing for the recorder\'s own controls', (
+      tester,
+    ) async {
+      listen();
+      await pumpApp(tester, button('bug_report.mark'));
+
+      await tester.tap(find.text('Next'));
+      await tester.pump();
+      probe.detach();
+
+      expect(heard, isEmpty);
+    });
+
+    testWidgets('hears nothing for the inert body of a tagged card', (
+      tester,
+    ) async {
+      listen();
+      await pumpApp(
+        tester,
+        Center(
+          child: logTag(
+            'dashboard.card',
+            const SizedBox(width: 200, height: 120, child: Text('Card')),
+          ),
+        ),
+      );
+
+      await tester.tapAt(
+        tester.getTopLeft(find.byType(SizedBox).last) + const Offset(4, 4),
+      );
+      await tester.pump();
+      probe.detach();
+
+      expect(heard, isEmpty);
+    });
+
+    testWidgets('hears the id the decomposer left, never the encoded value', (
+      tester,
+    ) async {
+      listen(decompose: splitOnAt);
+      await pumpApp(tester, tagWith('spool.pick', 'ALPHA', button(null)));
+
+      await tester.tap(find.text('Next'));
+      await tester.pump();
+      probe.detach();
+
+      expect(heard, ['spool.pick']);
+    });
+  });
 }

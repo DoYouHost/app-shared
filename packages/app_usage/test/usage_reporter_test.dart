@@ -1,0 +1,189 @@
+import 'dart:convert';
+
+import 'package:app_usage/app_usage.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support.dart';
+
+void main() {
+  final monday = DateTime(2026, 12, 7, 9);
+  final tuesday = DateTime(2026, 12, 8, 9);
+
+  late FakeStorage storage;
+  late FakeTransport transport;
+  late UsageReporter reporter;
+
+  setUp(() {
+    storage = FakeStorage();
+    transport = FakeTransport();
+    reporter = UsageReporter(storage: storage, transport: transport);
+  });
+
+  Future<void> grant() async {
+    await reporter.load();
+    await reporter.setConsent(UsageConsent.granted);
+  }
+
+  test('before an answer nothing is recorded and nothing is sent', () async {
+    await reporter.load();
+    withClock(Clock.fixed(monday), () => reporter.use('screen:/queue'));
+    await withClock(Clock.fixed(tuesday), reporter.flush);
+
+    expect(reporter.consent, UsageConsent.unknown);
+    expect(transport.sent, isEmpty);
+    expect(storage.value, isNull);
+  });
+
+  test('a day is sent after it is over, once, sorted', () async {
+    await grant();
+    withClock(Clock.fixed(monday), () {
+      reporter.use('screen:/stats');
+      reporter.use('screen:/queue');
+      reporter.use('screen:/queue');
+    });
+
+    await withClock(Clock.fixed(monday), reporter.flush);
+    expect(transport.sent, isEmpty, reason: 'today is not over');
+
+    await withClock(Clock.fixed(tuesday), reporter.flush);
+    await withClock(Clock.fixed(tuesday), reporter.flush);
+    expect(transport.sent, [
+      ('screen:/queue', '2026-12-07'),
+      ('screen:/stats', '2026-12-07'),
+    ]);
+  });
+
+  test('a failed send keeps the day and the next flush retries it', () async {
+    await grant();
+    withClock(Clock.fixed(monday), () {
+      reporter.use('screen:/a');
+      reporter.use('screen:/b');
+    });
+    transport.failOnSend = 2;
+
+    await withClock(Clock.fixed(tuesday), reporter.flush);
+    transport.failOnSend = null;
+    await withClock(Clock.fixed(tuesday), reporter.flush);
+
+    expect(transport.sent.map((e) => e.$1), [
+      'screen:/a', // sent before the failure; the whole day is retried
+      'screen:/a',
+      'screen:/b',
+    ]);
+  });
+
+  test('denying drops the ledger and the transport queue', () async {
+    await grant();
+    withClock(Clock.fixed(monday), () => reporter.use('screen:/queue'));
+
+    await reporter.setConsent(UsageConsent.denied);
+    await withClock(Clock.fixed(tuesday), reporter.flush);
+
+    expect(transport.discards, 1);
+    expect(transport.sent, isEmpty);
+  });
+
+  test('giving consent again does not bring back what was dropped', () async {
+    await grant();
+    withClock(Clock.fixed(monday), () => reporter.use('screen:/queue'));
+    await reporter.setConsent(UsageConsent.denied);
+    await reporter.setConsent(UsageConsent.granted);
+
+    await withClock(Clock.fixed(tuesday), reporter.flush);
+    expect(transport.sent, isEmpty);
+  });
+
+  test('an invalid id is not recorded', () async {
+    await grant();
+    withClock(Clock.fixed(monday), () => reporter.use('Kitchen printer'));
+    await withClock(Clock.fixed(tuesday), reporter.flush);
+    expect(transport.sent, isEmpty);
+  });
+
+  test('consent and the ledger survive a restart', () async {
+    await grant();
+    withClock(Clock.fixed(monday), () => reporter.use('screen:/queue'));
+    await Future<void>.delayed(Duration.zero);
+
+    final restarted = UsageReporter(storage: storage, transport: transport);
+    await restarted.load();
+    await withClock(Clock.fixed(tuesday), restarted.flush);
+
+    expect(restarted.consent, UsageConsent.granted);
+    expect(transport.sent, [('screen:/queue', '2026-12-07')]);
+  });
+
+  test('a damaged blob reads as never asked, and sends nothing', () async {
+    storage.value = '{oops';
+    await reporter.load();
+    expect(reporter.consent, UsageConsent.unknown);
+
+    storage.value = jsonEncode({'consent': 'maybe', 'days': 5});
+    await reporter.load();
+    expect(reporter.consent, UsageConsent.unknown);
+  });
+
+  test(
+    'while paused nothing is recorded, and resuming records again',
+    () async {
+      await grant();
+      var paused = true;
+      reporter.isPaused = () => paused;
+
+      withClock(Clock.fixed(monday), () => reporter.use('screen:/demo'));
+      paused = false;
+      withClock(Clock.fixed(monday), () => reporter.use('screen:/real'));
+      await withClock(Clock.fixed(tuesday), reporter.flush);
+
+      expect(transport.sent, [('screen:/real', '2026-12-07')]);
+    },
+  );
+
+  group('a new day', () {
+    test('marks what stands, and sends the day that is over', () async {
+      await grant();
+      withClock(Clock.fixed(monday), () => reporter.use('screen:/wall'));
+      reporter.keep(() => 'server:1.3.3');
+
+      await withClock(Clock.fixed(tuesday), reporter.newDay);
+      expect(transport.sent, [
+        ('screen:/wall', '2026-12-07'),
+      ], reason: 'Monday goes; the standing id was not there on Monday');
+
+      await withClock(Clock.fixed(DateTime(2026, 12, 9, 9)), reporter.flush);
+      expect(transport.sent.last, ('server:1.3.3', '2026-12-08'));
+    });
+
+    test('a standing id that has nothing to say is skipped', () async {
+      await grant();
+      reporter.keep(() => null);
+
+      await withClock(Clock.fixed(tuesday), reporter.newDay);
+      await withClock(Clock.fixed(DateTime(2026, 12, 9, 9)), reporter.flush);
+
+      expect(transport.sent, isEmpty);
+    });
+
+    test('a standing id that was taken back is not asked again', () async {
+      await grant();
+      final forget = reporter.keep(() => 'server:1.3.3');
+      forget();
+
+      await withClock(Clock.fixed(tuesday), reporter.newDay);
+      await withClock(Clock.fixed(DateTime(2026, 12, 9, 9)), reporter.flush);
+
+      expect(transport.sent, isEmpty);
+    });
+
+    test('before consent nothing stands and nothing is sent', () async {
+      await reporter.load();
+      reporter.keep(() => 'server:1.3.3');
+
+      await withClock(Clock.fixed(tuesday), reporter.newDay);
+      await withClock(Clock.fixed(DateTime(2026, 12, 9, 9)), reporter.flush);
+
+      expect(transport.sent, isEmpty);
+    });
+  });
+}

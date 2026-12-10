@@ -19,14 +19,27 @@ import 'log_store.dart';
 /// has the rule and why labels are never recorded.
 class InteractionProbe {
   InteractionProbe({
-    required this.store,
+    this.store,
+    this.onTap,
     this.decompose = noSemanticsIdFields,
     this.longPressAfter = const Duration(milliseconds: 500),
     this.dragSlop = 24.0,
     this.dragQuietPeriod = const Duration(seconds: 2),
   });
 
-  final LogStore store;
+  /// Where touches are written. Null for a probe that exists only to tell
+  /// [onTap]: usage statistics need the same naming from the semantics tree but
+  /// no log, and a second copy of the hit-testing would drift from this one.
+  final LogStore? store;
+
+  /// Told the identifier of every plain tap that landed on a control which
+  /// names itself. Not told of a long press or a drag (those are not "used it"),
+  /// of a control with no identifier (nothing to name), of a tap that hit only
+  /// the inert body of a tagged card, or of the recorder's own controls.
+  ///
+  /// The id is what [decompose] left of the identifier, so whatever an
+  /// application encoded alongside it never arrives here.
+  final void Function(String id)? onTap;
 
   /// Splits a raw `Semantics(identifier:)` into the id the log records and any
   /// fields the application encoded alongside it. See [SemanticsIdDecomposer].
@@ -78,7 +91,7 @@ class InteractionProbe {
           startedAt: event.timeStamp,
           // The record's own offset. The pointer's `timeStamp` counts from the
           // engine's epoch, not from the session header.
-          startedMs: store.elapsedMs,
+          startedMs: store?.elapsedMs ?? 0,
           // Resolved at down time on purpose: by the time the finger lifts, a
           // dialog may cover what was actually pressed.
           target: _targetAt(event.position, event.viewId),
@@ -108,7 +121,10 @@ class InteractionProbe {
     }
 
     final isLongPress = heldMs >= longPressAfter.inMilliseconds;
-    store.add(
+    final target = touch.target;
+    final tappedId = target == null || target.empty ? null : target.id;
+    if (!isLongPress && tappedId != null) onTap?.call(tappedId);
+    store?.add(
       LogSource.ui,
       isLongPress ? 'long_press' : 'tap',
       // The widget's handler has already run by the time pointer-up reaches
@@ -129,7 +145,7 @@ class InteractionProbe {
       return;
     }
 
-    store.add(
+    store?.add(
       LogSource.ui,
       'drag',
       at: touch.startedMs,
