@@ -188,6 +188,26 @@ void main() {
     });
   });
 
+  group('a change of mind while a write is under way', () {
+    test('the last answer is what the storage ends up holding', () async {
+      final slow = _FirstWriteHeld();
+      reporter = UsageReporter(storage: slow, transport: transport);
+      await reporter.load();
+
+      // Granted is written first and lands last: unless the writes keep their
+      // order, the next launch reads "granted" after the user had said no.
+      final granted = reporter.setConsent(UsageConsent.granted);
+      final denied = reporter.setConsent(UsageConsent.denied);
+      // Time for whatever is not queued behind the held write to finish first.
+      await Future<void>.delayed(Duration.zero);
+      slow.release();
+      await Future.wait([granted, denied]);
+
+      expect(reporter.consent, UsageConsent.denied);
+      expect((jsonDecode(slow.value!) as Map)['consent'], 'denied');
+    });
+  });
+
   group('while a flush is under way', () {
     /// A transport whose first send waits for [release].
     Completer<void> holdFirstSend() {
@@ -229,6 +249,36 @@ void main() {
         reason: 'the queue is emptied after that send landed, not before',
       );
     });
+
+    test(
+      'an emptying that is still under way does not eat what comes next',
+      () async {
+        await twoDaysOfThree();
+        final release = holdFirstSend();
+        final flush = withClock(Clock.fixed(tuesday), reporter.flush);
+        await Future<void>.delayed(Duration.zero);
+
+        final denied = reporter.setConsent(UsageConsent.denied);
+        await reporter.setConsent(UsageConsent.granted);
+        withClock(Clock.fixed(monday), () => reporter.use('screen:/new'));
+
+        final emptying = Completer<void>();
+        transport.duringDiscard = () => emptying.future;
+        release.complete();
+        await flush;
+        await Future<void>.delayed(Duration.zero);
+
+        // The emptying for the withdrawn answer is on its way; a flush now must
+        // not queue anything it would then throw out.
+        final next = withClock(Clock.fixed(tuesday), reporter.flush);
+        await Future<void>.delayed(Duration.zero);
+        emptying.complete();
+        await Future.wait([denied, next]);
+
+        expect(transport.wiped, ['screen:/a'], reason: 'only what came before');
+        expect(transport.queued, ['screen:/new']);
+      },
+    );
 
     test(
       'withdrawing and agreeing again does not send the dropped day',
@@ -279,4 +329,22 @@ void main() {
       expect(transport.sent.last.$1, 'screen:/d');
     });
   });
+}
+
+/// A store whose first write finishes only when asked, as a slow disk would.
+class _FirstWriteHeld extends FakeStorage {
+  final _gate = Completer<void>();
+  var _first = true;
+
+  void release() => _gate.complete();
+
+  @override
+  Future<void> write(String v) async {
+    if (_first) {
+      _first = false;
+      await _gate.future;
+    }
+    value = v;
+    writes++;
+  }
 }

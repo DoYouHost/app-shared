@@ -76,16 +76,30 @@ class UsageReporter {
     _epoch++;
     if (value != UsageConsent.granted) {
       _ledger.clear();
-      // A send already under way finishes first, or its event would be queued
-      // after the queue was emptied and leave once the user had said no.
+      final emptying = _discarding = _discard();
       try {
-        await _flushing;
-      } on Object {
-        // The flush's own failure is not the answer's.
+        await emptying;
+      } finally {
+        if (identical(_discarding, emptying)) _discarding = null;
       }
-      await transport.discardQueued();
     }
     await _save();
+  }
+
+  // The queue being emptied for a withdrawn answer. A flush that starts after the
+  // user agreed again waits for it, or it would queue events the emptying then
+  // throws out.
+  Future<void>? _discarding;
+
+  Future<void> _discard() async {
+    // A send already under way finishes first, or its event would be queued
+    // after the queue was emptied and leave once the user had said no.
+    try {
+      await _flushing;
+    } on Object {
+      // The flush's own failure is not the answer's.
+    }
+    await transport.discardQueued();
   }
 
   /// Marks [id] as used today. Synchronous and cheap because it is called from
@@ -126,6 +140,11 @@ class UsageReporter {
   });
 
   Future<void> _flush() async {
+    try {
+      await _discarding;
+    } on Object {
+      // Its failure is reported to the caller of setConsent, not to a flush.
+    }
     final epoch = _epoch;
     bool answered() => _epoch != epoch || _consent != UsageConsent.granted;
     if (answered()) return;
@@ -146,7 +165,18 @@ class UsageReporter {
     }
   }
 
-  Future<void> _save() => storage.write(
-    jsonEncode({'consent': _consent.name, 'days': _ledger.toJson()}),
-  );
+  // Writes go one after the other and each takes the state as it is when its turn
+  // comes, so a slow write of an older answer can never land after a newer one.
+  Future<void> _saving = Future.value();
+
+  Future<void> _save() {
+    final write = _saving.then(
+      (_) => storage.write(
+        jsonEncode({'consent': _consent.name, 'days': _ledger.toJson()}),
+      ),
+    );
+    // A failed write is the caller's to hear about, not a reason to stop the next.
+    _saving = write.catchError((_) {});
+    return write;
+  }
 }

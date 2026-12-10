@@ -130,6 +130,32 @@ void main() {
       },
     );
 
+    test('a request to the base URL itself carries nothing of it', () async {
+      final client = await dio(200, baseUrl: 'http://h.test/my-printers');
+      final ids = await sentAfter(() => client.post(''));
+      expect(ids, isEmpty);
+    });
+
+    test('a status the client lets through is still not accepted', () async {
+      transport = FakeTransport();
+      reporter = UsageReporter(storage: FakeStorage(), transport: transport);
+      await reporter.load();
+      await reporter.setConsent(UsageConsent.granted);
+      // `validateStatus` admitting everything sends a 409 to onResponse, not
+      // onError; the app's own client never does, a future caller may.
+      final client =
+          Dio(
+              BaseOptions(
+                baseUrl: 'http://server.test',
+                validateStatus: (_) => true,
+              ),
+            )
+            ..httpClientAdapter = _Adapter(409)
+            ..interceptors.add(UsageActionTracker(reporter));
+      final ids = await sentAfter(() => client.delete('/queue/7'));
+      expect(ids, isEmpty);
+    });
+
     test('a prefix of two segments goes as well', () async {
       final client = await dio(200, baseUrl: 'http://h.test/farm/printers');
       final ids = await sentAfter(() => client.delete('/queue/7'));

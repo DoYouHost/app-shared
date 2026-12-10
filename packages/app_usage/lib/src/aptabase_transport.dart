@@ -38,8 +38,9 @@ class AptabaseTransport implements UsageTransport {
 
   // The SDK's own default store, held here so `discardQueued` can reach it:
   // the SDK keeps a copy of the queue in memory, so removing preference keys
-  // alone would still send what was queued.
-  final _storage = StorageManagerSharedPrefs();
+  // alone would still send what was queued. Static like `_initialised`: the
+  // queue belongs to the one SDK client, whichever transport object reaches it.
+  static final _storage = StorageManagerSharedPrefs();
 
   Future<void> _ensureInit() async {
     if (_initialised) return;

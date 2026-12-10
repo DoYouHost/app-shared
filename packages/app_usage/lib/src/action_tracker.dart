@@ -54,8 +54,10 @@ class UsageActionTracker extends Interceptor {
     final path = options.uri.path;
     var prefix = Uri.tryParse(options.baseUrl)?.path ?? '';
     if (prefix.endsWith('/')) prefix = prefix.substring(0, prefix.length - 1);
-    if (prefix.isEmpty || !path.startsWith('$prefix/')) return path;
-    return path.substring(prefix.length);
+    if (prefix.isEmpty) return path;
+    // The base URL itself, with nothing below it, is the prefix and nothing else.
+    if (path == prefix) return '';
+    return path.startsWith('$prefix/') ? path.substring(prefix.length) : path;
   }
 
   static String idOf(String method, String reducedPath) =>
@@ -67,7 +69,11 @@ class UsageActionTracker extends Interceptor {
     ResponseInterceptorHandler handler,
   ) {
     final options = response.requestOptions;
-    if (!_reads.contains(options.method.toUpperCase())) {
+    final status = response.statusCode ?? 0;
+    // Dio sends a refusal to onError unless a caller's `validateStatus` lets it
+    // through; only a 2xx is a write the server accepted either way.
+    final accepted = status >= 200 && status < 300;
+    if (accepted && !_reads.contains(options.method.toUpperCase())) {
       final path = reducePath(relativePath(options), valueAfter: valueAfter);
       if (!(ignore?.hasMatch(path) ?? false)) {
         reporter.use(idOf(options.method, path));
