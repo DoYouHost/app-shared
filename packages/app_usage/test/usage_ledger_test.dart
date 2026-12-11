@@ -27,6 +27,39 @@ void main() {
       expect(UsageLedger.isValidId('server:1'), isFalse);
     });
 
+    test(
+      'a fork names its family before the numbers, and nothing else does',
+      () {
+        expect(UsageLedger.isValidId('server:printbuddy:0.2.5.7'), isTrue);
+        expect(UsageLedger.isValidId('server:abc:1.2.3'), isTrue);
+        expect(
+          UsageLedger.isValidId('server:ab:1.2.3'),
+          isFalse,
+          reason: 'short',
+        );
+        expect(
+          UsageLedger.isValidId('server:${'a' * 17}:1.2.3'),
+          isFalse,
+          reason: 'long',
+        );
+        expect(UsageLedger.isValidId('server:Printbuddy:1.2.3'), isFalse);
+        expect(UsageLedger.isValidId('server:print-buddy:1.2.3'), isFalse);
+        expect(UsageLedger.isValidId('server:print1:1.2.3'), isFalse);
+        expect(UsageLedger.isValidId('server:printbuddy:'), isFalse);
+        expect(UsageLedger.isValidId('server:printbuddy:1'), isFalse);
+        expect(
+          UsageLedger.isValidId('server:printbuddy:home.example.com'),
+          isFalse,
+        );
+        expect(UsageLedger.isValidId('server:a.b:1.2.3'), isFalse);
+        expect(
+          UsageLedger.isValidId('server:printbuddy:printbuddy:1.2.3'),
+          isFalse,
+        );
+        expect(UsageLedger.isValidId('server:192.168.1.50:8000'), isFalse);
+      },
+    );
+
     test('an action, a screen and a tap have the shape of their kind', () {
       expect(UsageLedger.isValidId('action:POST:/queue/:id/start'), isTrue);
       expect(UsageLedger.isValidId('action:POST:'), isFalse);

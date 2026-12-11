@@ -4,7 +4,7 @@
 /// it (`screen:/orders/:id/edit`, a route *pattern*), every write the server
 /// accepted (`action:POST:/queue/:id/start`) and every named control pressed
 /// (`tap:queue.add`), and the version of the server it talked to
-/// (`server:1.3.3`), with the day as the only property. No counts, no time of day, no order: the
+/// (`server:1.3.3`, or `server:printbuddy:0.2.5.7` for a fork), with the day as the only property. No counts, no time of day, no order: the
 /// ledger is a set, and a day is sent after it is over, sorted.
 ///
 /// Three things bind it to an application, each a parameter:
