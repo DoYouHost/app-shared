@@ -69,7 +69,7 @@ class ReportLocalizationsFr extends ReportLocalizations {
 
   @override
   String get bugReportReviewBody =>
-      'Voici tout ce qui a été enregistré. Relisez-le attentivement — vous pouvez choisir ci-dessous de le conserver sur le téléphone ou de le publier sous forme de ticket public.';
+      'Voici tout ce qui a été enregistré. Relisez-le attentivement — vous pouvez choisir ci-dessous de le conserver sur le téléphone ou de le publier sous forme de ticket public.';
 
   @override
   String bugReportSummary(int records, int errors, int warnings) {
@@ -137,12 +137,12 @@ class ReportLocalizationsFr extends ReportLocalizations {
 
   @override
   String bugReportLimitReached(int minutes) {
-    return 'Enregistrement terminé — la limite de $minutes minutes a été atteinte.';
+    return 'Enregistrement terminé — la limite de $minutes minutes a été atteinte.';
   }
 
   @override
   String bugReportSizeLimitReached(int megabytes) {
-    return 'Enregistrement terminé — le journal a atteint sa limite de $megabytes Mo.';
+    return 'Enregistrement terminé — le journal a atteint sa limite de $megabytes Mo.';
   }
 
   @override
@@ -150,11 +150,11 @@ class ReportLocalizationsFr extends ReportLocalizations {
 
   @override
   String get bugReportRecoveredHeader =>
-      'Un enregistrement a survécu à un plantage';
+      'Un enregistrement a survécu à un plantage';
 
   @override
   String get bugReportRecoveredBody =>
-      'L\'application s\'est fermée pendant l\'enregistrement. Ce qui a été enregistré est toujours sur le téléphone — examinez-le ou supprimez-le.';
+      'L\'application s\'est fermée pendant l\'enregistrement. Ce qui a été enregistré est toujours sur le téléphone — examinez-le ou supprimez-le.';
 
   @override
   String get bugReportDestinationFile => 'Enregistrer dans un fichier';
@@ -164,7 +164,7 @@ class ReportLocalizationsFr extends ReportLocalizations {
 
   @override
   String get bugReportDestinationFileBody =>
-      'Le journal est enregistré à l\'emplacement choisi et reste sur votre téléphone. Vous décidez de le partager ou non.';
+      'Le journal est enregistré à l\'emplacement choisi et reste sur votre téléphone. Vous décidez de le partager ou non.';
 
   @override
   String get bugReportDestinationIssueBody =>
@@ -175,7 +175,7 @@ class ReportLocalizationsFr extends ReportLocalizations {
 
   @override
   String get bugReportDescriptionHint =>
-      'Ce que vous faisiez, ce que vous attendiez et ce qui s\'est passé à la place.';
+      'Ce que vous faisiez, ce que vous attendiez et ce qui s\'est passé à la place.';
 
   @override
   String bugReportDescriptionRequired(int min) {
@@ -202,7 +202,7 @@ class ReportLocalizationsFr extends ReportLocalizations {
 
   @override
   String get bugReportSentBody =>
-      'Merci. Le ticket est ouvert et le journal y est joint.';
+      'Merci. Le ticket est ouvert et le journal y est joint.';
 
   @override
   String get bugReportOpenIssue => 'Ouvrir le ticket';
@@ -216,10 +216,10 @@ class ReportLocalizationsFr extends ReportLocalizations {
 
   @override
   String get bugReportSendFailedRefused =>
-      'Le relais a refusé ce signalement. Enregistrez le journal dans un fichier et joignez-le vous-même.';
+      'Le relais a refusé ce signalement. Enregistrez le journal dans un fichier et joignez-le vous-même.';
 
   @override
-  String get bugReportSendFailedDuplicate => 'Ce problème a déjà été signalé.';
+  String get bugReportSendFailedDuplicate => 'Ce problème a déjà été signalé.';
 
   @override
   String get bugReportSendFailedUnreachable =>
@@ -227,7 +227,7 @@ class ReportLocalizationsFr extends ReportLocalizations {
 
   @override
   String get bugReportSendFailedRejected =>
-      'Le relais a rejeté ce signalement. Enregistrez le journal dans un fichier et joignez-le vous-même.';
+      'Le relais a rejeté ce signalement. Enregistrez le journal dans un fichier et joignez-le vous-même.';
 
   @override
   String get bugReportSendFailedDemo =>
@@ -257,7 +257,7 @@ class ReportLocalizationsFr extends ReportLocalizations {
 
   @override
   String get bugReportChangeHint =>
-      'Ce que l\'application fait actuellement, et ce qu\'elle devrait faire à la place.';
+      'Ce que l\'application fait actuellement, et ce qu\'elle devrait faire à la place.';
 
   @override
   String get bugReportFeatureHeader => 'Proposer une fonctionnalité';
@@ -307,7 +307,7 @@ class ReportLocalizationsFr extends ReportLocalizations {
 
   @override
   String get bugReportRequestFailedRefused =>
-      'Le relais a refusé cette demande. Vous pouvez ouvrir le ticket vous-même sur GitHub.';
+      'Le relais a refusé cette demande. Vous pouvez ouvrir le ticket vous-même sur GitHub.';
 
   @override
   String get bugReportRequestFailedUnreachable =>
@@ -323,13 +323,13 @@ class ReportLocalizationsFr extends ReportLocalizations {
 
   @override
   String get bugReportQueuedBug =>
-      'Ce compte à rebours concerne le rapport de bug que vous avez déjà envoyé.';
+      'Ce compte à rebours concerne le rapport de bug que vous avez déjà envoyé.';
 
   @override
   String get bugReportQueuedChange =>
-      'Ce compte à rebours concerne la demande de modification que vous avez déjà envoyée.';
+      'Ce compte à rebours concerne la demande de modification que vous avez déjà envoyée.';
 
   @override
   String get bugReportQueuedFeature =>
-      'Ce compte à rebours concerne la demande de fonctionnalité que vous avez déjà envoyée.';
+      'Ce compte à rebours concerne la demande de fonctionnalité que vous avez déjà envoyée.';
 }

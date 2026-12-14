@@ -11,6 +11,8 @@ import 'package:go_router/go_router.dart';
 
 import 'support.dart';
 
+final _pl = lookupReportLocalizations(const Locale('pl'));
+
 void main() {
   Future<ProviderContainer> pumpScreen(WidgetTester tester, {Rig? rig}) async {
     final container = (rig ?? Rig()).container();
@@ -67,7 +69,7 @@ void main() {
 
     expect(find.text('Włącz nagrywanie'), findsOneWidget);
     expect(find.text('Odtwórz problem'), findsOneWidget);
-    expect(find.text('Wróć tutaj i zakończ'), findsOneWidget);
+    expect(find.text(_pl.bugReportStepFinish), findsOneWidget);
   });
 
   /// Gives real file I/O already in flight the real event loop it needs, then
@@ -1307,7 +1309,7 @@ void main() {
       await tester.tap(find.text('Zgłoś'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Napisz, o co prosisz'), findsOneWidget);
+      expect(find.text(_pl.bugReportRequestRequired(20)), findsOneWidget);
       expect(relay.sends, 0);
     });
 
@@ -1497,10 +1499,7 @@ void main() {
             container.read(bugReportProvider).send.phase == SendPhase.failed,
       );
 
-      expect(
-        find.textContaining('Sprawdź połączenie i spróbuj ponownie'),
-        findsOneWidget,
-      );
+      expect(find.text(_pl.bugReportRequestFailedUnreachable), findsOneWidget);
       expect(find.textContaining('zapisz log do pliku'), findsNothing);
     });
   });

@@ -21,7 +21,7 @@ class ReportLocalizationsPl extends ReportLocalizations {
   String get bugReportStepReproduce => 'Odtwórz problem';
 
   @override
-  String get bugReportStepFinish => 'Wróć tutaj i zakończ';
+  String get bugReportStepFinish => 'Wróć tutaj i zakończ';
 
   @override
   String get bugReportReviewFirst => 'Wszystko czytasz, zanim opuści telefon.';
@@ -37,7 +37,7 @@ class ReportLocalizationsPl extends ReportLocalizations {
 
   @override
   String get bugReportRecordingBody =>
-      'Wróć do aplikacji i odtwórz problem. Pasek nagrywania zostaje z Tobą — przesuń go albo zwiń, jeśli zasłania. Oznacz nim moment awarii i zakończ nagrywanie.';
+      'Wróć do aplikacji i odtwórz problem. Pasek nagrywania zostaje z Tobą — przesuń go albo zwiń, jeśli zasłania. Oznacz nim moment awarii i zakończ nagrywanie.';
 
   @override
   String get bugReportMark => 'Oznacz moment';
@@ -68,7 +68,7 @@ class ReportLocalizationsPl extends ReportLocalizations {
 
   @override
   String get bugReportReviewBody =>
-      'To wszystko, co zostało nagrane. Przejrzyj to — poniżej wybierasz, czy log zostaje w telefonie, czy idzie jako publiczne zgłoszenie.';
+      'To wszystko, co zostało nagrane. Przejrzyj to — poniżej wybierasz, czy log zostaje w telefonie, czy idzie jako publiczne zgłoszenie.';
 
   @override
   String bugReportSummary(int records, int errors, int warnings) {
@@ -124,11 +124,11 @@ class ReportLocalizationsPl extends ReportLocalizations {
   String get bugReportDiscardQuestion => 'Odrzucić to nagranie?';
 
   @override
-  String get bugReportDiscardBody => 'Log zostanie usunięty z telefonu.';
+  String get bugReportDiscardBody => 'Log zostanie usunięty z telefonu.';
 
   @override
   String get bugReportDiscardBodyQueued =>
-      'Log zostanie usunięty z telefonu, a zakolejkowana wysyłka anulowana.';
+      'Log zostanie usunięty z telefonu, a zakolejkowana wysyłka anulowana.';
 
   @override
   String bugReportLimit(int minutes) {
@@ -153,7 +153,7 @@ class ReportLocalizationsPl extends ReportLocalizations {
 
   @override
   String get bugReportRecoveredBody =>
-      'Aplikacja zamknęła się w trakcie nagrywania. To, co zdążyła zapisać, jest nadal w telefonie — obejrzyj albo wyrzuć.';
+      'Aplikacja zamknęła się w trakcie nagrywania. To, co zdążyła zapisać, jest nadal w telefonie — obejrzyj albo wyrzuć.';
 
   @override
   String get bugReportDestinationFile => 'Zapisz do pliku';
@@ -163,11 +163,11 @@ class ReportLocalizationsPl extends ReportLocalizations {
 
   @override
   String get bugReportDestinationFileBody =>
-      'Log zapisze się tam, gdzie wskażesz, i zostanie w telefonie. Sam decydujesz, czy gdziekolwiek go wyślesz.';
+      'Log zapisze się tam, gdzie wskażesz, i zostanie w telefonie. Sam decydujesz, czy gdziekolwiek go wyślesz.';
 
   @override
   String get bugReportDestinationIssueBody =>
-      'Log i Twój opis trafią jako publiczne zgłoszenie na GitHuba — każdy będzie mógł je przeczytać i zostaną tam na zawsze. Przejrzyj najpierw log poniżej.';
+      'Log i Twój opis trafią jako publiczne zgłoszenie na GitHuba — każdy będzie mógł je przeczytać i zostaną tam na zawsze. Przejrzyj najpierw log poniżej.';
 
   @override
   String get bugReportDescriptionLabel => 'Co poszło nie tak?';
@@ -194,14 +194,14 @@ class ReportLocalizationsPl extends ReportLocalizations {
 
   @override
   String get bugReportSendWaitingBody =>
-      'Relay rozkłada zgłoszenia w czasie. Możesz zamknąć ten ekran — wyśle się samo.';
+      'Relay rozkłada zgłoszenia w czasie. Możesz zamknąć ten ekran — wyśle się samo.';
 
   @override
   String get bugReportSent => 'Zgłoszenie wysłane';
 
   @override
   String get bugReportSentBody =>
-      'Dzięki. Zgłoszenie jest otwarte, a log do niego dołączony.';
+      'Dzięki. Zgłoszenie jest otwarte, a log do niego dołączony.';
 
   @override
   String get bugReportOpenIssue => 'Otwórz zgłoszenie';
@@ -211,22 +211,22 @@ class ReportLocalizationsPl extends ReportLocalizations {
 
   @override
   String get bugReportSendFailedNotYet =>
-      'Relay w tej chwili nie przyjmuje zgłoszeń. Spróbuj później albo zapisz log do pliku.';
+      'Relay w tej chwili nie przyjmuje zgłoszeń. Spróbuj później albo zapisz log do pliku.';
 
   @override
   String get bugReportSendFailedRefused =>
-      'Relay odmówił przyjęcia tego zgłoszenia. Zapisz log do pliku i dołącz go sam.';
+      'Relay odmówił przyjęcia tego zgłoszenia. Zapisz log do pliku i dołącz go sam.';
 
   @override
   String get bugReportSendFailedDuplicate => 'To już zostało zgłoszone.';
 
   @override
   String get bugReportSendFailedUnreachable =>
-      'Nie udało się połączyć z relayem. Sprawdź połączenie albo zapisz log do pliku.';
+      'Nie udało się połączyć z relayem. Sprawdź połączenie albo zapisz log do pliku.';
 
   @override
   String get bugReportSendFailedRejected =>
-      'Relay odrzucił to zgłoszenie. Zapisz log do pliku i dołącz go sam.';
+      'Relay odrzucił to zgłoszenie. Zapisz log do pliku i dołącz go sam.';
 
   @override
   String get bugReportSendFailedDemo =>
@@ -245,7 +245,7 @@ class ReportLocalizationsPl extends ReportLocalizations {
   String get bugReportKindFeature => 'Funkcję';
 
   @override
-  String get bugReportChangeHeader => 'Prośba o zmianę';
+  String get bugReportChangeHeader => 'Prośba o zmianę';
 
   @override
   String get bugReportChangeBody => 'Coś działa, ale nie tak, jak powinno.';
@@ -255,7 +255,7 @@ class ReportLocalizationsPl extends ReportLocalizations {
 
   @override
   String get bugReportChangeHint =>
-      'Co robi teraz, a co powinno robić zamiast tego.';
+      'Co robi teraz, a co powinno robić zamiast tego.';
 
   @override
   String get bugReportFeatureHeader => 'Propozycja funkcji';
@@ -268,7 +268,7 @@ class ReportLocalizationsPl extends ReportLocalizations {
 
   @override
   String get bugReportFeatureHint =>
-      'Co chcesz zrobić i dlaczego aplikacja na to nie pozwala.';
+      'Co chcesz zrobić i dlaczego aplikacja na to nie pozwala.';
 
   @override
   String get bugReportRequestPrivacyHeader => 'Co zostanie wysłane';
@@ -277,18 +277,18 @@ class ReportLocalizationsPl extends ReportLocalizations {
   String get bugReportRequestWhatYouWrite => 'To, co napiszesz';
 
   @override
-  String get bugReportRequestVersions => 'Wersja aplikacji i serwera';
+  String get bugReportRequestVersions => 'Wersja aplikacji i serwera';
 
   @override
   String get bugReportRequestNoLog => 'Żadnego loga, żadnego nagrania';
 
   @override
   String get bugReportRequestPublic =>
-      'Powstaje publiczne zgłoszenie na GitHubie — każdy może je przeczytać i zostaje na stałe.';
+      'Powstaje publiczne zgłoszenie na GitHubie — każdy może je przeczytać i zostaje na stałe.';
 
   @override
   String bugReportRequestRequired(int min) {
-    return 'Napisz, o co prosisz — co najmniej $min znaków. Z tak krótkiego zgłoszenia nic nie wynika.';
+    return 'Napisz, o co prosisz — co najmniej $min znaków. Z tak krótkiego zgłoszenia nic nie wynika.';
   }
 
   @override
@@ -299,7 +299,7 @@ class ReportLocalizationsPl extends ReportLocalizations {
 
   @override
   String get bugReportRequestFailedNotYet =>
-      'Relay w tej chwili nie przyjmuje zgłoszeń. Spróbuj później.';
+      'Relay w tej chwili nie przyjmuje zgłoszeń. Spróbuj później.';
 
   @override
   String get bugReportRequestFailedRefused =>
@@ -307,7 +307,7 @@ class ReportLocalizationsPl extends ReportLocalizations {
 
   @override
   String get bugReportRequestFailedUnreachable =>
-      'Nie udało się połączyć z relayem. Sprawdź połączenie i spróbuj ponownie.';
+      'Nie udało się połączyć z relayem. Sprawdź połączenie i spróbuj ponownie.';
 
   @override
   String get bugReportRequestFailedDemo => 'Tryb demo nie publikuje zgłoszeń.';
@@ -322,9 +322,9 @@ class ReportLocalizationsPl extends ReportLocalizations {
 
   @override
   String get bugReportQueuedChange =>
-      'To odliczanie dotyczy wysłanej już prośby o zmianę.';
+      'To odliczanie dotyczy wysłanej już prośby o zmianę.';
 
   @override
   String get bugReportQueuedFeature =>
-      'To odliczanie dotyczy wysłanej już prośby o funkcję.';
+      'To odliczanie dotyczy wysłanej już prośby o funkcję.';
 }

@@ -9,7 +9,7 @@ class ReportLocalizationsEn extends ReportLocalizations {
   ReportLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get bugReportTitle => 'Report a bug or an idea';
+  String get bugReportTitle => 'Report a bug or an idea';
 
   @override
   String get bugReportIntroHeader => 'How it works';
@@ -69,7 +69,7 @@ class ReportLocalizationsEn extends ReportLocalizations {
 
   @override
   String get bugReportReviewBody =>
-      'This is everything that was recorded. Read it through — below you choose whether it stays on the phone or goes out as a public issue.';
+      'This is everything that was recorded. Read it through — below you choose whether it stays on the phone or goes out as a public issue.';
 
   @override
   String bugReportSummary(int records, int errors, int warnings) {
@@ -106,7 +106,7 @@ class ReportLocalizationsEn extends ReportLocalizations {
   }
 
   @override
-  String get bugReportSave => 'Save to a file';
+  String get bugReportSave => 'Save to a file';
 
   @override
   String get bugReportSaveShort => 'Save';
@@ -132,7 +132,7 @@ class ReportLocalizationsEn extends ReportLocalizations {
 
   @override
   String bugReportLimit(int minutes) {
-    return 'A recording stops by itself after $minutes minutes.';
+    return 'A recording stops by itself after $minutes minutes.';
   }
 
   @override
@@ -149,14 +149,14 @@ class ReportLocalizationsEn extends ReportLocalizations {
   String get bugReportShow => 'Show';
 
   @override
-  String get bugReportRecoveredHeader => 'A recording survived a crash';
+  String get bugReportRecoveredHeader => 'A recording survived a crash';
 
   @override
   String get bugReportRecoveredBody =>
       'The app closed while it was recording. What it had written down is still on the phone — look at it, or throw it away.';
 
   @override
-  String get bugReportDestinationFile => 'Save to a file';
+  String get bugReportDestinationFile => 'Save to a file';
 
   @override
   String get bugReportDestinationIssue => 'Report on GitHub';
@@ -167,7 +167,7 @@ class ReportLocalizationsEn extends ReportLocalizations {
 
   @override
   String get bugReportDestinationIssueBody =>
-      'The log and your description are posted as a public issue on GitHub, where anyone can read them and they stay for good. Go through the log below first.';
+      'The log and your description are posted as a public issue on GitHub, where anyone can read them and they stay for good. Go through the log below first.';
 
   @override
   String get bugReportDescriptionLabel => 'What went wrong?';
@@ -178,7 +178,7 @@ class ReportLocalizationsEn extends ReportLocalizations {
 
   @override
   String bugReportDescriptionRequired(int min) {
-    return 'Say what went wrong in at least $min characters — a log with no description is nearly unusable.';
+    return 'Say what went wrong in at least $min characters — a log with no description is nearly unusable.';
   }
 
   @override
@@ -211,11 +211,11 @@ class ReportLocalizationsEn extends ReportLocalizations {
 
   @override
   String get bugReportSendFailedNotYet =>
-      'The relay is not accepting reports right now. Try again later, or save the log to a file.';
+      'The relay is not accepting reports right now. Try again later, or save the log to a file.';
 
   @override
   String get bugReportSendFailedRefused =>
-      'The relay refused this report. Save the log to a file and attach it yourself.';
+      'The relay refused this report. Save the log to a file and attach it yourself.';
 
   @override
   String get bugReportSendFailedDuplicate =>
@@ -223,15 +223,15 @@ class ReportLocalizationsEn extends ReportLocalizations {
 
   @override
   String get bugReportSendFailedUnreachable =>
-      'Could not reach the relay. Check the connection, or save the log to a file.';
+      'Could not reach the relay. Check the connection, or save the log to a file.';
 
   @override
   String get bugReportSendFailedRejected =>
-      'The relay rejected this report. Save the log to a file and attach it yourself.';
+      'The relay rejected this report. Save the log to a file and attach it yourself.';
 
   @override
   String get bugReportSendFailedDemo =>
-      'Demo mode does not publish reports. Save the log to a file instead.';
+      'Demo mode does not publish reports. Save the log to a file instead.';
 
   @override
   String get bugReportKindQuestion => 'What are you reporting?';
@@ -246,7 +246,7 @@ class ReportLocalizationsEn extends ReportLocalizations {
   String get bugReportKindFeature => 'Feature';
 
   @override
-  String get bugReportChangeHeader => 'Request a change';
+  String get bugReportChangeHeader => 'Request a change';
 
   @override
   String get bugReportChangeBody =>
@@ -260,7 +260,7 @@ class ReportLocalizationsEn extends ReportLocalizations {
       'What it does now, and what it should do instead.';
 
   @override
-  String get bugReportFeatureHeader => 'Request a feature';
+  String get bugReportFeatureHeader => 'Request a feature';
 
   @override
   String get bugReportFeatureBody => 'Something the app cannot do yet.';
@@ -286,11 +286,11 @@ class ReportLocalizationsEn extends ReportLocalizations {
 
   @override
   String get bugReportRequestPublic =>
-      'It becomes a public issue on GitHub — anyone can read it, and it stays.';
+      'It becomes a public issue on GitHub — anyone can read it, and it stays.';
 
   @override
   String bugReportRequestRequired(int min) {
-    return 'Write what you are asking for in at least $min characters — a request that short cannot be acted on.';
+    return 'Write what you are asking for in at least $min characters — a request that short cannot be acted on.';
   }
 
   @override

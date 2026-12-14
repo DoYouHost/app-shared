@@ -5,11 +5,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'report_localizations_cs.dart';
 import 'report_localizations_de.dart';
 import 'report_localizations_en.dart';
 import 'report_localizations_es.dart';
 import 'report_localizations_fr.dart';
 import 'report_localizations_pl.dart';
+import 'report_localizations_pt.dart';
+import 'report_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -97,17 +100,21 @@ abstract class ReportLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('cs'),
     Locale('de'),
     Locale('en'),
     Locale('es'),
     Locale('fr'),
     Locale('pl'),
+    Locale('pt'),
+    Locale('pt', 'BR'),
+    Locale('zh'),
   ];
 
   /// No description provided for @bugReportTitle.
   ///
   /// In en, this message translates to:
-  /// **'Report a bug or an idea'**
+  /// **'Report a bug or an idea'**
   String get bugReportTitle;
 
   /// No description provided for @bugReportIntroHeader.
@@ -221,7 +228,7 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportReviewBody.
   ///
   /// In en, this message translates to:
-  /// **'This is everything that was recorded. Read it through — below you choose whether it stays on the phone or goes out as a public issue.'**
+  /// **'This is everything that was recorded. Read it through — below you choose whether it stays on the phone or goes out as a public issue.'**
   String get bugReportReviewBody;
 
   /// No description provided for @bugReportSummary.
@@ -269,7 +276,7 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportSave.
   ///
   /// In en, this message translates to:
-  /// **'Save to a file'**
+  /// **'Save to a file'**
   String get bugReportSave;
 
   /// No description provided for @bugReportSaveShort.
@@ -317,7 +324,7 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportLimit.
   ///
   /// In en, this message translates to:
-  /// **'A recording stops by itself after {minutes} minutes.'**
+  /// **'A recording stops by itself after {minutes} minutes.'**
   String bugReportLimit(int minutes);
 
   /// No description provided for @bugReportLimitReached.
@@ -341,7 +348,7 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportRecoveredHeader.
   ///
   /// In en, this message translates to:
-  /// **'A recording survived a crash'**
+  /// **'A recording survived a crash'**
   String get bugReportRecoveredHeader;
 
   /// No description provided for @bugReportRecoveredBody.
@@ -353,7 +360,7 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportDestinationFile.
   ///
   /// In en, this message translates to:
-  /// **'Save to a file'**
+  /// **'Save to a file'**
   String get bugReportDestinationFile;
 
   /// No description provided for @bugReportDestinationIssue.
@@ -371,7 +378,7 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportDestinationIssueBody.
   ///
   /// In en, this message translates to:
-  /// **'The log and your description are posted as a public issue on GitHub, where anyone can read them and they stay for good. Go through the log below first.'**
+  /// **'The log and your description are posted as a public issue on GitHub, where anyone can read them and they stay for good. Go through the log below first.'**
   String get bugReportDestinationIssueBody;
 
   /// No description provided for @bugReportDescriptionLabel.
@@ -389,7 +396,7 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportDescriptionRequired.
   ///
   /// In en, this message translates to:
-  /// **'Say what went wrong in at least {min} characters — a log with no description is nearly unusable.'**
+  /// **'Say what went wrong in at least {min} characters — a log with no description is nearly unusable.'**
   String bugReportDescriptionRequired(int min);
 
   /// No description provided for @bugReportSend.
@@ -443,13 +450,13 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportSendFailedNotYet.
   ///
   /// In en, this message translates to:
-  /// **'The relay is not accepting reports right now. Try again later, or save the log to a file.'**
+  /// **'The relay is not accepting reports right now. Try again later, or save the log to a file.'**
   String get bugReportSendFailedNotYet;
 
   /// No description provided for @bugReportSendFailedRefused.
   ///
   /// In en, this message translates to:
-  /// **'The relay refused this report. Save the log to a file and attach it yourself.'**
+  /// **'The relay refused this report. Save the log to a file and attach it yourself.'**
   String get bugReportSendFailedRefused;
 
   /// No description provided for @bugReportSendFailedDuplicate.
@@ -461,19 +468,19 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportSendFailedUnreachable.
   ///
   /// In en, this message translates to:
-  /// **'Could not reach the relay. Check the connection, or save the log to a file.'**
+  /// **'Could not reach the relay. Check the connection, or save the log to a file.'**
   String get bugReportSendFailedUnreachable;
 
   /// No description provided for @bugReportSendFailedRejected.
   ///
   /// In en, this message translates to:
-  /// **'The relay rejected this report. Save the log to a file and attach it yourself.'**
+  /// **'The relay rejected this report. Save the log to a file and attach it yourself.'**
   String get bugReportSendFailedRejected;
 
   /// No description provided for @bugReportSendFailedDemo.
   ///
   /// In en, this message translates to:
-  /// **'Demo mode does not publish reports. Save the log to a file instead.'**
+  /// **'Demo mode does not publish reports. Save the log to a file instead.'**
   String get bugReportSendFailedDemo;
 
   /// No description provided for @bugReportKindQuestion.
@@ -503,7 +510,7 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportChangeHeader.
   ///
   /// In en, this message translates to:
-  /// **'Request a change'**
+  /// **'Request a change'**
   String get bugReportChangeHeader;
 
   /// No description provided for @bugReportChangeBody.
@@ -527,7 +534,7 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportFeatureHeader.
   ///
   /// In en, this message translates to:
-  /// **'Request a feature'**
+  /// **'Request a feature'**
   String get bugReportFeatureHeader;
 
   /// No description provided for @bugReportFeatureBody.
@@ -575,13 +582,13 @@ abstract class ReportLocalizations {
   /// No description provided for @bugReportRequestPublic.
   ///
   /// In en, this message translates to:
-  /// **'It becomes a public issue on GitHub — anyone can read it, and it stays.'**
+  /// **'It becomes a public issue on GitHub — anyone can read it, and it stays.'**
   String get bugReportRequestPublic;
 
   /// No description provided for @bugReportRequestRequired.
   ///
   /// In en, this message translates to:
-  /// **'Write what you are asking for in at least {min} characters — a request that short cannot be acted on.'**
+  /// **'Write what you are asking for in at least {min} characters — a request that short cannot be acted on.'**
   String bugReportRequestRequired(int min);
 
   /// No description provided for @bugReportRequestSentBody.
@@ -657,16 +664,38 @@ class _ReportLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['de', 'en', 'es', 'fr', 'pl'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'cs',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'pl',
+    'pt',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ReportLocalizationsDelegate old) => false;
 }
 
 ReportLocalizations lookupReportLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'pt':
+      {
+        switch (locale.countryCode) {
+          case 'BR':
+            return ReportLocalizationsPtBr();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'cs':
+      return ReportLocalizationsCs();
     case 'de':
       return ReportLocalizationsDe();
     case 'en':
@@ -677,6 +706,10 @@ ReportLocalizations lookupReportLocalizations(Locale locale) {
       return ReportLocalizationsFr();
     case 'pl':
       return ReportLocalizationsPl();
+    case 'pt':
+      return ReportLocalizationsPt();
+    case 'zh':
+      return ReportLocalizationsZh();
   }
 
   throw FlutterError(

@@ -9,7 +9,7 @@ class ReportLocalizationsEs extends ReportLocalizations {
   ReportLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get bugReportTitle => 'Informar de un error o una idea';
+  String get bugReportTitle => 'Informar de un error o una idea';
 
   @override
   String get bugReportIntroHeader => 'Cómo funciona';
@@ -21,7 +21,7 @@ class ReportLocalizationsEs extends ReportLocalizations {
   String get bugReportStepReproduce => 'Reproducir el problema';
 
   @override
-  String get bugReportStepFinish => 'Volver y finalizar';
+  String get bugReportStepFinish => 'Volver y finalizar';
 
   @override
   String get bugReportReviewFirst =>
@@ -38,7 +38,7 @@ class ReportLocalizationsEs extends ReportLocalizations {
 
   @override
   String get bugReportRecordingBody =>
-      'Vuelve a la app y reproduce el problema. La barra de grabación permanecerá en pantalla — muévela a un lado o pliégala si te estorba, y úsala para marcar el momento del fallo y finalizar.';
+      'Vuelve a la app y reproduce el problema. La barra de grabación permanecerá en pantalla — muévela a un lado o pliégala si te estorba, y úsala para marcar el momento del fallo y finalizar.';
 
   @override
   String get bugReportMark => 'Marcar el momento';
@@ -69,7 +69,7 @@ class ReportLocalizationsEs extends ReportLocalizations {
 
   @override
   String get bugReportReviewBody =>
-      'Esto es todo lo que se ha grabado. Léelo detenidamente — más abajo puedes elegir si permanece en el teléfono o se envía como una incidencia pública.';
+      'Esto es todo lo que se ha grabado. Léelo detenidamente — más abajo puedes elegir si permanece en el teléfono o se envía como una incidencia pública.';
 
   @override
   String bugReportSummary(int records, int errors, int warnings) {
@@ -128,7 +128,7 @@ class ReportLocalizationsEs extends ReportLocalizations {
 
   @override
   String get bugReportDiscardBodyQueued =>
-      'El registro se eliminará del teléfono y se cancelará el informe en cola.';
+      'El registro se eliminará del teléfono y se cancelará el informe en cola.';
 
   @override
   String bugReportLimit(int minutes) {
@@ -150,11 +150,11 @@ class ReportLocalizationsEs extends ReportLocalizations {
 
   @override
   String get bugReportRecoveredHeader =>
-      'Una grabación sobrevivió a un cierre inesperado';
+      'Una grabación sobrevivió a un cierre inesperado';
 
   @override
   String get bugReportRecoveredBody =>
-      'La app se cerró mientras estaba grabando. Lo que se llegó a registrar aún está en el teléfono — puedes revisarlo o descartarlo.';
+      'La app se cerró mientras estaba grabando. Lo que se llegó a registrar aún está en el teléfono — puedes revisarlo o descartarlo.';
 
   @override
   String get bugReportDestinationFile => 'Guardar en un archivo';
@@ -164,18 +164,18 @@ class ReportLocalizationsEs extends ReportLocalizations {
 
   @override
   String get bugReportDestinationFileBody =>
-      'El registro se guarda donde elijas y permanece en tu teléfono. Tú decides si quieres enviarlo a algún sitio.';
+      'El registro se guarda donde elijas y permanece en tu teléfono. Tú decides si quieres enviarlo a algún sitio.';
 
   @override
   String get bugReportDestinationIssueBody =>
-      'El registro y tu descripción se publicarán como una incidencia pública en GitHub, donde cualquiera podrá verlos y quedarán guardados permanentemente. Revisa primero el registro a continuación.';
+      'El registro y tu descripción se publicarán como una incidencia pública en GitHub, donde cualquiera podrá verlos y quedarán guardados permanentemente. Revisa primero el registro a continuación.';
 
   @override
   String get bugReportDescriptionLabel => '¿Qué salió mal?';
 
   @override
   String get bugReportDescriptionHint =>
-      'Qué estabas haciendo, qué esperabas y qué ocurrió en su lugar.';
+      'Qué estabas haciendo, qué esperabas y qué ocurrió en su lugar.';
 
   @override
   String bugReportDescriptionRequired(int min) {
@@ -202,7 +202,7 @@ class ReportLocalizationsEs extends ReportLocalizations {
 
   @override
   String get bugReportSentBody =>
-      'Gracias. La incidencia está abierta y el registro se ha adjuntado a ella.';
+      'Gracias. La incidencia está abierta y el registro se ha adjuntado a ella.';
 
   @override
   String get bugReportOpenIssue => 'Abrir la incidencia';
@@ -212,22 +212,22 @@ class ReportLocalizationsEs extends ReportLocalizations {
 
   @override
   String get bugReportSendFailedNotYet =>
-      'El relay no acepta informes en este momento. Inténtalo de nuevo más tarde o guarda el registro en un archivo.';
+      'El relay no acepta informes en este momento. Inténtalo de nuevo más tarde o guarda el registro en un archivo.';
 
   @override
   String get bugReportSendFailedRefused =>
-      'El relay denegó este informe. Guarda el registro en un archivo y adjúntalo tú mismo.';
+      'El relay denegó este informe. Guarda el registro en un archivo y adjúntalo tú mismo.';
 
   @override
   String get bugReportSendFailedDuplicate => 'Esto ya ha sido reportado.';
 
   @override
   String get bugReportSendFailedUnreachable =>
-      'No se pudo conectar con el relay. Comprueba la conexión o guarda el registro en un archivo.';
+      'No se pudo conectar con el relay. Comprueba la conexión o guarda el registro en un archivo.';
 
   @override
   String get bugReportSendFailedRejected =>
-      'El relay rechazó este informe. Guarda el registro en un archivo y adjúntalo tú mismo.';
+      'El relay rechazó este informe. Guarda el registro en un archivo y adjúntalo tú mismo.';
 
   @override
   String get bugReportSendFailedDemo =>
@@ -256,7 +256,7 @@ class ReportLocalizationsEs extends ReportLocalizations {
 
   @override
   String get bugReportChangeHint =>
-      'Qué hace ahora y qué debería hacer en su lugar.';
+      'Qué hace ahora y qué debería hacer en su lugar.';
 
   @override
   String get bugReportFeatureHeader => 'Sugerir una función';
@@ -269,7 +269,7 @@ class ReportLocalizationsEs extends ReportLocalizations {
 
   @override
   String get bugReportFeatureHint =>
-      'Qué quieres hacer y por qué la app no te lo permite.';
+      'Qué quieres hacer y por qué la app no te lo permite.';
 
   @override
   String get bugReportRequestPrivacyHeader => 'Qué se envía';
@@ -278,14 +278,14 @@ class ReportLocalizationsEs extends ReportLocalizations {
   String get bugReportRequestWhatYouWrite => 'Lo que escribes';
 
   @override
-  String get bugReportRequestVersions => 'Versión de la app y del servidor';
+  String get bugReportRequestVersions => 'Versión de la app y del servidor';
 
   @override
   String get bugReportRequestNoLog => 'Sin registro ni grabación';
 
   @override
   String get bugReportRequestPublic =>
-      'Se convertirá en una incidencia pública en GitHub — cualquiera podrá leerla y quedará guardada permanentemente.';
+      'Se convertirá en una incidencia pública en GitHub — cualquiera podrá leerla y quedará guardada permanentemente.';
 
   @override
   String bugReportRequestRequired(int min) {
@@ -308,7 +308,7 @@ class ReportLocalizationsEs extends ReportLocalizations {
 
   @override
   String get bugReportRequestFailedUnreachable =>
-      'No se pudo conectar con el relay. Comprueba la conexión e inténtalo de nuevo.';
+      'No se pudo conectar con el relay. Comprueba la conexión e inténtalo de nuevo.';
 
   @override
   String get bugReportRequestFailedDemo =>
