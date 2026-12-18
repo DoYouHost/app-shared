@@ -446,6 +446,37 @@ void main() {
       expect(find.byType(Opacity), findsNothing);
       expect(tester.hasRunningAnimations, isFalse);
     });
+
+    testWidgets('keeps the child\'s state when the rise ends', (tester) async {
+      // The wrapper around the child goes away at the end of the rise; without
+      // a key of its own the child would be built again, taking a swipe, a
+      // focus or a running animation inside it down with it.
+      await pumpMotion(tester, const DashRiseIn(child: _Counter()));
+      await tester.pump(const Duration(milliseconds: 100));
+      final before = tester.state<_CounterState>(find.byType(_Counter));
+      before.bump();
+
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Opacity), findsNothing);
+      expect(tester.state<_CounterState>(find.byType(_Counter)), same(before));
+      expect(before.count, 1);
+    });
+
+    testWidgets('keeps the child\'s state when it is not played at all', (
+      tester,
+    ) async {
+      await pumpMotion(tester, const DashRiseIn(child: _Counter()));
+      await tester.pumpAndSettle();
+      final state = tester.state<_CounterState>(find.byType(_Counter));
+
+      await pumpMotion(
+        tester,
+        const DashRiseIn(play: false, child: _Counter()),
+      );
+
+      expect(tester.state<_CounterState>(find.byType(_Counter)), same(state));
+    });
   });
 
   test('DashMotion.of is zero only where the system asks for it', () {
@@ -457,3 +488,20 @@ void main() {
 bool _isRoll(Element e) =>
     (e.widget as CustomPaint).foregroundPainter.runtimeType.toString() ==
     '_RollPainter';
+
+/// A child with state of its own, to tell a rebuilt subtree from the same one.
+class _Counter extends StatefulWidget {
+  const _Counter();
+
+  @override
+  State<_Counter> createState() => _CounterState();
+}
+
+class _CounterState extends State<_Counter> {
+  int count = 0;
+
+  void bump() => setState(() => count++);
+
+  @override
+  Widget build(BuildContext context) => Text('count $count');
+}

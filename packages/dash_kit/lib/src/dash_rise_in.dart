@@ -7,7 +7,9 @@ import 'package:flutter/widgets.dart';
 /// the line (`DashMotion.stagger * index`) and they arrive one after another.
 /// [play] false, or the system asking for no animations, shows the child as it
 /// is with nothing around it. Nothing about the child's size or semantics
-/// changes at any point.
+/// changes at any point, and neither does its state: when the rise ends the
+/// wrapper around the child is taken away, and the child moves out of it with
+/// its state, so a swipe or a gesture in progress inside it survives.
 class DashRiseIn extends StatefulWidget {
   const DashRiseIn({
     super.key,
@@ -33,6 +35,10 @@ class _DashRiseInState extends State<DashRiseIn>
   late final AnimationController _controller;
   late final Animation<double> _eased;
   bool _started = false;
+
+  /// Carries the child from inside the fade to outside it. Without a key of its
+  /// own, taking `Opacity` and `Transform` away would build the child again.
+  final _childKey = GlobalKey();
 
   @override
   void initState() {
@@ -71,7 +77,7 @@ class _DashRiseInState extends State<DashRiseIn>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _eased,
-    child: widget.child,
+    child: KeyedSubtree(key: _childKey, child: widget.child),
     builder: (context, child) {
       if (_controller.isCompleted) return child!;
       final v = _eased.value;
