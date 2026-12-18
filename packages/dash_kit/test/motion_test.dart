@@ -175,6 +175,86 @@ void main() {
     });
   });
 
+  group('DashRollingText on more than one line', () {
+    Widget narrow(String text) =>
+        SizedBox(width: 60, child: DashRollingText(text, maxLines: null));
+
+    testWidgets('rolls a character that wrapped onto a later line', (
+      tester,
+    ) async {
+      await pumpMotion(tester, narrow('aa bb cc dd'));
+      expect(
+        tester.getSize(find.byType(DashRollingText)).height,
+        greaterThan(30),
+      );
+      await pumpMotion(tester, narrow('aa bb cc de'));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(tester.takeException(), isNull);
+      expect(hiddenChars(tester, 'aa bb cc de').last, isTrue);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.text('aa bb cc de')).data, 'aa bb cc de');
+    });
+
+    testWidgets('one line is still the default and cuts what does not fit', (
+      tester,
+    ) async {
+      Widget one(String t) => SizedBox(
+        width: 60,
+        child: DashRollingText(t, overflow: TextOverflow.clip),
+      );
+      await pumpMotion(tester, one('aa bb cc dd'));
+      await pumpMotion(tester, one('aa bb cc de'));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('DashPill rolling', () {
+    Widget pill(String label, {bool rolling = true}) => DashPill(
+      label: label,
+      accent: const Color(0xFFFFC65C),
+      rolling: rolling,
+    );
+
+    testWidgets('a count that changes rolls only its changed digit', (
+      tester,
+    ) async {
+      await pumpMotion(tester, pill('19'));
+      await pumpMotion(tester, pill('20'));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(hiddenChars(tester, '20'), [true, true]);
+      await pumpMotion(tester, pill('21'));
+      await tester.pumpAndSettle();
+      await pumpMotion(tester, pill('22'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(hiddenChars(tester, '22'), [false, true]);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('without the flag it is the plain Text it always was', (
+      tester,
+    ) async {
+      await pumpMotion(tester, pill('2', rolling: false));
+      await pumpMotion(tester, pill('3', rolling: false));
+
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(tester.widget<Text>(find.text('3')).data, '3');
+    });
+
+    testWidgets('the label is still found and read once', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpMotion(tester, pill('7'));
+
+      expect(find.text('7'), findsOneWidget);
+      expect(find.bySemanticsLabel('7'), findsOneWidget);
+      handle.dispose();
+    });
+  });
+
   group('DashProgressBar', () {
     double shown(WidgetTester tester) => tester
         .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))

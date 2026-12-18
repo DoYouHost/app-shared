@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'dash_tokens.dart';
 
+import 'dash_rolling_text.dart';
 import 'dash_scale.dart';
 import 'dash_space.dart';
 
@@ -69,6 +70,7 @@ class DashPill extends StatelessWidget {
     this.leadingDot = false,
     this.icon,
     this.dense = false,
+    this.rolling = false,
   });
 
   final String label;
@@ -87,19 +89,23 @@ class DashPill extends StatelessWidget {
   /// than a badge standing on its own.
   final bool dense;
 
+  /// A label that is a figure which changes while it is on screen (a count): the
+  /// characters that change roll in, see [DashRollingText].
+  final bool rolling;
+
   @override
   Widget build(BuildContext context) {
     final ink = accentInk ?? accent;
-    final text = Text(
-      label,
-      style: TextStyle(
-        fontFamily: DashTokens.fontUi,
-        fontSize: dense ? DashFontSize.micro : DashFontSize.label,
-        fontWeight: dense ? DashWeight.semibold : DashWeight.bold,
-        letterSpacing: dense ? 0 : DashTracking.label,
-        color: ink,
-      ),
+    final style = TextStyle(
+      fontFamily: DashTokens.fontUi,
+      fontSize: dense ? DashFontSize.micro : DashFontSize.label,
+      fontWeight: dense ? DashWeight.semibold : DashWeight.bold,
+      letterSpacing: dense ? 0 : DashTracking.label,
+      color: ink,
     );
+    final text = rolling
+        ? DashRollingText(label, maxLines: null, style: style)
+        : Text(label, style: style);
     return Container(
       padding: dense
           ? const EdgeInsets.symmetric(

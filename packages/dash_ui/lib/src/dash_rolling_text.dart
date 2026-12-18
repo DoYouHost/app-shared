@@ -1,5 +1,6 @@
-import 'package:dash_ui/dash_ui.dart';
 import 'package:flutter/widgets.dart';
+
+import 'dash_scale.dart';
 
 /// One character that changed between two texts: its [index] in the new text and
 /// the character it replaces ([from], null where the old text was shorter).
@@ -42,7 +43,7 @@ List<RollCell> rollingDiff(String previous, String next) {
 /// Every character that changes in one update starts in the same frame and runs
 /// on [DashMotion.value], so a row of figures that all tick together moves as one.
 ///
-/// Meant for one line. Between updates it is a plain [Text], so a finder, a
+/// Meant for a short figure, on one line or a few. Between updates it is a plain [Text], so a finder, a
 /// screen reader and the layout see exactly what they would see without it; the
 /// roll only paints over the changed characters for the length of the animation,
 /// and the semantics never carry anything but the current text. Where the system
@@ -59,7 +60,9 @@ class DashRollingText extends StatefulWidget {
 
   final String data;
   final TextStyle? style;
-  final int maxLines;
+
+  /// Null lets the text wrap as long as it needs, like [Text]; the default is one line.
+  final int? maxLines;
   final TextOverflow? overflow;
   final TextAlign? textAlign;
 
@@ -172,7 +175,7 @@ class _RollPainter extends CustomPainter {
   final TextStyle style;
   final TextDirection direction;
   final TextScaler scaler;
-  final int maxLines;
+  final int? maxLines;
   final bool ellipsis;
 
   /// How far, as a share of the line, a character travels in and out.
@@ -209,8 +212,10 @@ class _RollPainter extends CustomPainter {
       );
       if (boxes.isEmpty) continue;
       final rect = boxes.first.toRect();
-      // Cut short by the ellipsis or pushed to a second line: nothing to roll.
-      if (rect.right > size.width + 0.5 || rect.top > 0.5) continue;
+      // Cut short by the ellipsis, or on a line the limit hides: nothing to roll.
+      if (rect.right > size.width + 0.5 || (maxLines == 1 && rect.top > 0.5)) {
+        continue;
+      }
       canvas
         ..save()
         ..clipRect(rect);
