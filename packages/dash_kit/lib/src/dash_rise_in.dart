@@ -1,0 +1,87 @@
+import 'package:dash_ui/dash_ui.dart';
+import 'package:flutter/widgets.dart';
+
+/// Fades [child] in while it moves up a few dp, once, when it is first built.
+///
+/// For the first screenful of a list: give each item a [delay] of its place in
+/// the line (`DashMotion.stagger * index`) and they arrive one after another.
+/// [play] false, or the system asking for no animations, shows the child as it
+/// is with nothing around it. Nothing about the child's size or semantics
+/// changes at any point.
+class DashRiseIn extends StatefulWidget {
+  const DashRiseIn({
+    super.key,
+    required this.child,
+    this.delay = Duration.zero,
+    this.play = true,
+    this.rise = DashSpace.sm,
+  });
+
+  final Widget child;
+  final Duration delay;
+  final bool play;
+
+  /// How far below its place the child starts.
+  final double rise;
+
+  @override
+  State<DashRiseIn> createState() => _DashRiseInState();
+}
+
+class _DashRiseInState extends State<DashRiseIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _eased;
+  bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final total = widget.delay + DashMotion.enter;
+    _controller = AnimationController(vsync: this, duration: total);
+    _eased = CurvedAnimation(
+      parent: _controller,
+      curve: Interval(
+        widget.delay.inMicroseconds / total.inMicroseconds,
+        1,
+        curve: DashMotion.enterCurve,
+      ),
+    );
+  }
+
+  // The system setting is read from the context, which `initState` may not do.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (widget.play && !DashMotion.reduced(context)) {
+      _controller.forward();
+    } else {
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _eased,
+    child: widget.child,
+    builder: (context, child) {
+      if (_controller.isCompleted) return child!;
+      final v = _eased.value;
+      return Opacity(
+        opacity: v,
+        child: Transform.translate(
+          offset: Offset(0, (1 - v) * widget.rise),
+          child: child,
+        ),
+      );
+    },
+  );
+}

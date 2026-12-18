@@ -10,6 +10,10 @@ import 'package:dash_ui/dash_ui.dart';
 /// runs 36 / 40 / 44 px depending on how dense the row around it is, and a
 /// call site whose layout reserves room for the square passes the same
 /// constant it reserves in the layout around it.
+///
+/// When [fill] or [ink] change — a printer going from ready to failed — the tile
+/// moves from one colour to the other on [DashMotion.tint], and jumps where the
+/// system turns animations off.
 class DashIconTile extends StatelessWidget {
   const DashIconTile({
     super.key,
@@ -38,7 +42,9 @@ class DashIconTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DashTokens.of(context);
-    return Container(
+    final duration = DashMotion.of(context, DashMotion.tint);
+    return AnimatedContainer(
+      duration: duration,
       width: size,
       height: size,
       alignment: Alignment.center,
@@ -46,7 +52,12 @@ class DashIconTile extends StatelessWidget {
         color: fill ?? t.accent.withValues(alpha: DashAlpha.wash),
         borderRadius: BorderRadius.circular(radius),
       ),
-      child: Icon(icon, size: iconSize, color: ink ?? t.accentInk),
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: ink ?? t.accentInk),
+        duration: duration,
+        builder: (context, color, _) =>
+            Icon(icon, size: iconSize, color: color),
+      ),
     );
   }
 }

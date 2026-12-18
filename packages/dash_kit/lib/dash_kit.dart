@@ -19,6 +19,8 @@ export 'src/dash_app_bar.dart';
 export 'src/dash_icon_tile.dart';
 export 'src/dash_input.dart';
 export 'src/dash_progress_bar.dart';
+export 'src/dash_rise_in.dart';
+export 'src/dash_rolling_text.dart';
 export 'src/dash_search_field.dart';
 export 'src/dash_sheet.dart';
 export 'src/dash_snack.dart';

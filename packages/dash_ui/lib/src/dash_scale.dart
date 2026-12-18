@@ -193,3 +193,38 @@ const double dashLargeTextScale = 1.3;
 /// Whether the system text size is above [dashLargeTextScale].
 bool dashLargeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(1) > dashLargeTextScale;
+
+/// How long things take to move, and how they ease.
+///
+/// One timing for everything that follows data — a bar, a ring, a digit — so a
+/// frame that changes several of them moves them together instead of one after
+/// the other. Every animation reads its duration through [of], which is zero
+/// when the person turned animations off in the system settings ("Remove
+/// animations" on Android): the end state is then painted at once.
+abstract final class DashMotion {
+  /// A value that follows data: a progress bar, a ring, a rolling digit.
+  static const Duration value = Duration(milliseconds: 450);
+
+  /// A surface arriving: a card on first load.
+  static const Duration enter = Duration(milliseconds: 500);
+
+  /// A colour changing hands: a tile going from ready to failed.
+  static const Duration tint = Duration(milliseconds: 400);
+
+  /// The gap between two surfaces arriving one after another.
+  static const Duration stagger = Duration(milliseconds: 80);
+
+  /// Fast out, long settle: for a value that has somewhere to be.
+  static const Curve curve = Cubic(0.3, 0.7, 0.2, 1);
+
+  /// Softer start: for a surface arriving.
+  static const Curve enterCurve = Cubic(0.2, 0.8, 0.2, 1);
+
+  /// Whether the system asks for no animations.
+  static bool reduced(BuildContext context) =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  /// [duration], or [Duration.zero] where animations are off.
+  static Duration of(BuildContext context, Duration duration) =>
+      reduced(context) ? Duration.zero : duration;
+}
