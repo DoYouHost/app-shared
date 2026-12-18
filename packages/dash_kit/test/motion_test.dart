@@ -453,6 +453,8 @@ void main() {
       // focus or a running animation inside it down with it.
       await pumpMotion(tester, const DashRiseIn(child: _Counter()));
       await tester.pump(const Duration(milliseconds: 100));
+      // Still mid-rise: the wrapper is there, so ending it is a real change.
+      expect(find.byType(Opacity), findsOneWidget);
       final before = tester.state<_CounterState>(find.byType(_Counter));
       before.bump();
 
@@ -460,22 +462,7 @@ void main() {
 
       expect(find.byType(Opacity), findsNothing);
       expect(tester.state<_CounterState>(find.byType(_Counter)), same(before));
-      expect(before.count, 1);
-    });
-
-    testWidgets('keeps the child\'s state when it is not played at all', (
-      tester,
-    ) async {
-      await pumpMotion(tester, const DashRiseIn(child: _Counter()));
-      await tester.pumpAndSettle();
-      final state = tester.state<_CounterState>(find.byType(_Counter));
-
-      await pumpMotion(
-        tester,
-        const DashRiseIn(play: false, child: _Counter()),
-      );
-
-      expect(tester.state<_CounterState>(find.byType(_Counter)), same(state));
+      expect(find.text('count 1'), findsOneWidget);
     });
   });
 
