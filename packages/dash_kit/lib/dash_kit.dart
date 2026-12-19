@@ -21,6 +21,7 @@ export 'src/dash_input.dart';
 export 'src/dash_progress_bar.dart';
 export 'src/dash_rise_in.dart';
 export 'src/dash_search_field.dart';
+export 'src/dash_section_reveal.dart';
 export 'src/dash_sheet.dart';
 export 'src/dash_snack.dart';
 export 'src/dash_stepper.dart';
