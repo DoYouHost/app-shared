@@ -1,7 +1,8 @@
 import 'package:dash_ui/dash_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Fades [child] in while it moves up a few dp, once, when it is first built.
+/// Fades [child] in while it moves up a few dp, once, when it is first built,
+/// and again whenever [replay] changes while [play] is true.
 ///
 /// For the first screenful of a list: give each item a [delay] of its place in
 /// the line (`DashMotion.stagger * index`) and they arrive one after another.
@@ -17,6 +18,7 @@ class DashRiseIn extends StatefulWidget {
     this.delay = Duration.zero,
     this.play = true,
     this.rise = DashSpace.sm,
+    this.replay,
   });
 
   final Widget child;
@@ -25,6 +27,13 @@ class DashRiseIn extends StatefulWidget {
 
   /// How far below its place the child starts.
   final double rise;
+
+  /// A token that plays the rise again when it changes, for a list that stays
+  /// mounted (a tab) and comes back on screen: [DashEntrance.entranceEpoch].
+  /// The child keeps its state, a swipe under way included, so this is not the
+  /// same as giving the item a new key. Ignored while [play] is false or the
+  /// system asks for no animations.
+  final Object? replay;
 
   @override
   State<DashRiseIn> createState() => _DashRiseInState();
@@ -65,6 +74,16 @@ class _DashRiseInState extends State<DashRiseIn>
       _controller.forward();
     } else {
       _controller.value = 1;
+    }
+  }
+
+  @override
+  void didUpdateWidget(DashRiseIn old) {
+    super.didUpdateWidget(old);
+    if (widget.replay != old.replay &&
+        widget.play &&
+        !DashMotion.reduced(context)) {
+      _controller.forward(from: 0);
     }
   }
 

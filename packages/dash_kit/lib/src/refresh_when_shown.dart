@@ -45,12 +45,18 @@ class RefreshWhenShown extends StatefulWidget {
 class _RefreshWhenShownState extends State<RefreshWhenShown>
     with WidgetsBindingObserver {
   bool _shown = true;
+  // Kept apart, so a dependency change while the app is in the background does
+  // not read as the tab coming back.
+  bool _tickerEnabled = true;
+  bool _resumed = true;
   bool _announcedWhileAway = false;
   DateTime? _awaySince;
 
   @override
   void initState() {
     super.initState();
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _resumed = lifecycle == null || lifecycle == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -63,7 +69,8 @@ class _RefreshWhenShownState extends State<RefreshWhenShown>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _sawVisibility(TickerMode.valuesOf(context).enabled);
+    _tickerEnabled = TickerMode.valuesOf(context).enabled;
+    _sawVisibility();
   }
 
   @override
@@ -80,13 +87,12 @@ class _RefreshWhenShownState extends State<RefreshWhenShown>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // The phone in a pocket is the same thing as another tab on top.
-    _sawVisibility(
-      state == AppLifecycleState.resumed &&
-          TickerMode.valuesOf(context).enabled,
-    );
+    _resumed = state == AppLifecycleState.resumed;
+    _sawVisibility();
   }
 
-  void _sawVisibility(bool shown) {
+  void _sawVisibility() {
+    final shown = _tickerEnabled && _resumed;
     if (shown == _shown) return;
     _shown = shown;
     if (!shown) {

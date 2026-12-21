@@ -447,6 +447,72 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     });
 
+    testWidgets('plays again when replay changes, and only then', (
+      tester,
+    ) async {
+      await pumpMotion(tester, const DashRiseIn(replay: 0, child: child));
+      await tester.pumpAndSettle();
+
+      await pumpMotion(tester, const DashRiseIn(replay: 0, child: child));
+      expect(find.byType(Opacity), findsNothing, reason: 'same token');
+
+      await pumpMotion(tester, const DashRiseIn(replay: 1, child: child));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(opacityOf(tester), inExclusiveRange(0, 1));
+      await tester.pumpAndSettle();
+      expect(find.byType(Opacity), findsNothing);
+    });
+
+    testWidgets('a new replay token does nothing while play is false', (
+      tester,
+    ) async {
+      await pumpMotion(
+        tester,
+        const DashRiseIn(play: false, replay: 0, child: child),
+      );
+      await pumpMotion(
+        tester,
+        const DashRiseIn(play: false, replay: 1, child: child),
+      );
+
+      expect(find.byType(Opacity), findsNothing);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('a new replay token does nothing where animations are off', (
+      tester,
+    ) async {
+      await pumpMotion(
+        tester,
+        const DashRiseIn(replay: 0, child: child),
+        reduced: true,
+      );
+      await pumpMotion(
+        tester,
+        const DashRiseIn(replay: 1, child: child),
+        reduced: true,
+      );
+
+      expect(find.byType(Opacity), findsNothing);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('a replay keeps the child\'s state', (tester) async {
+      await pumpMotion(tester, const DashRiseIn(replay: 0, child: _Counter()));
+      await tester.pumpAndSettle();
+      tester.state<_CounterState>(find.byType(_Counter)).bump();
+
+      await pumpMotion(tester, const DashRiseIn(replay: 1, child: _Counter()));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.state<_CounterState>(find.byType(_Counter)).count,
+        1,
+        reason: 'the rise is not a new widget',
+      );
+    });
+
     testWidgets('keeps the child\'s state when the rise ends', (tester) async {
       // The wrapper around the child goes away at the end of the rise; without
       // a key of its own the child would be built again, taking a swipe, a
