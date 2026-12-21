@@ -211,6 +211,10 @@ abstract final class DashMotion {
   /// A colour changing hands: a tile going from ready to failed.
   static const Duration tint = Duration(milliseconds: 400);
 
+  /// One whole screen replacing another: Material's fade through, 90 ms out and
+  /// 210 ms in.
+  static const Duration screen = Duration(milliseconds: 300);
+
   /// The gap between two surfaces arriving one after another.
   static const Duration stagger = Duration(milliseconds: 80);
 
