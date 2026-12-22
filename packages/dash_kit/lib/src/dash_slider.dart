@@ -87,7 +87,11 @@ class _DashSliderState extends State<DashSlider> {
           ? Duration.zero
           : DashMotion.of(context, DashMotion.value),
       curve: DashMotion.curve,
-      builder: (context, shown, _) {
+      builder: (context, shownRaw, _) {
+        // The range may shrink under a thumb that is on its way (a heater's
+        // ceiling arrives after the sheet opened): the glide starts from where
+        // the thumb was, which can lie outside the new range.
+        final shown = shownRaw.clamp(widget.min, widget.max);
         // While it glides the thumb is not where the value is. What a reader is
         // told is worked out from the thumb (on its division, if it has them)
         // and carried over to the value the slider is going to.

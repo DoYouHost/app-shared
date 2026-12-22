@@ -305,4 +305,23 @@ void main() {
     expect(tester.takeException(), isNull);
     handle.dispose();
   });
+
+  testWidgets('keeps the thumb inside a range that shrinks under it', (
+    tester,
+  ) async {
+    Widget slider(double max) => _app(
+      child: DashSlider(value: max, max: max, onChanged: (_) {}),
+    );
+    await tester.pumpWidget(slider(65));
+    expect(shown(tester), 65);
+
+    // A ceiling of 60 arrives: the thumb was at 65, outside it.
+    await tester.pumpWidget(slider(60));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(shown(tester), lessThanOrEqualTo(60));
+    await tester.pumpAndSettle();
+    expect(shown(tester), 60);
+  });
 }
