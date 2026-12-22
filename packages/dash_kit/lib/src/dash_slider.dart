@@ -58,9 +58,36 @@ class DashSlider extends StatefulWidget {
   State<DashSlider> createState() => _DashSliderState();
 }
 
-class _DashSliderState extends State<DashSlider> {
+class _DashSliderState extends State<DashSlider>
+    with SingleTickerProviderStateMixin {
   /// A finger is on the thumb: the owner's value is followed, not glided to.
   bool _dragging = false;
+
+  // The glide is owned here, not left to a `TweenAnimationBuilder`: a finger
+  // landing on a thumb that is on its way, or a range that changes under it,
+  // has to end the glide at once, and a builder only restarts on a new target.
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    value: 1,
+  );
+  late double _from = _target;
+  late double _to = _target;
+
+  double get _target => widget.value.clamp(widget.min, widget.max);
+
+  /// Where the thumb is now, inside the range even when the range has just
+  /// shrunk below where the glide began.
+  double get _shown {
+    final t = DashMotion.curve.transform(_controller.value);
+    return (_from + (_to - _from) * t).clamp(widget.min, widget.max);
+  }
+
+  /// The thumb stands at the value, with no glide left.
+  void _settle() {
+    _controller.stop();
+    _from = _to = _target;
+    _controller.value = 1;
+  }
 
   @override
   void didUpdateWidget(DashSlider old) {
@@ -68,6 +95,23 @@ class _DashSliderState extends State<DashSlider> {
     // A slider locked under a finger never hears the finger leave, and would
     // stay "dragging" for good.
     if (widget.onChanged == null) _dragging = false;
+    if (old.min != widget.min || old.max != widget.max || _dragging) {
+      // A new range is not a value moving, and under a finger the thumb is the
+      // finger's: neither is glided to.
+      _settle();
+    } else if (_target != _to) {
+      _from = _shown;
+      _to = _target;
+      _controller
+        ..duration = DashMotion.of(context, DashMotion.value)
+        ..forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   String _said(double value) =>
@@ -78,33 +122,26 @@ class _DashSliderState extends State<DashSlider> {
 
   @override
   Widget build(BuildContext context) {
-    final target = widget.value.clamp(widget.min, widget.max);
     final callback = widget.onChanged;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(end: target),
-      // Under a finger the thumb is the finger's, not an animation's.
-      duration: _dragging
-          ? Duration.zero
-          : DashMotion.of(context, DashMotion.value),
-      curve: DashMotion.curve,
-      builder: (context, shownRaw, _) {
-        // The range may shrink under a thumb that is on its way (a heater's
-        // ceiling arrives after the sheet opened): the glide starts from where
-        // the thumb was, which can lie outside the new range.
-        final shown = shownRaw.clamp(widget.min, widget.max);
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final shown = _shown;
         // While it glides the thumb is not where the value is. What a reader is
-        // told is worked out from the thumb (on its division, if it has them)
-        // and carried over to the value the slider is going to.
+        // told is worked out from the thumb (on its division, if it has them,
+        // as the slider itself rounds) and carried over to the value the slider
+        // is going to.
         double snap(double v) {
           final steps = widget.divisions;
           // A range of no width has no divisions to snap to.
           if (steps == null || widget.max <= widget.min) return v;
-          final unit = (widget.max - widget.min) / steps;
-          return widget.min + ((v - widget.min) / unit).round() * unit;
+          final span = widget.max - widget.min;
+          return ((v - widget.min) / span * steps).round() / steps * span +
+              widget.min;
         }
 
         double said(double v) =>
-            (target + (v - snap(shown))).clamp(widget.min, widget.max);
+            (_target + (v - snap(shown))).clamp(widget.min, widget.max);
         return Slider(
           value: shown,
           min: widget.min,
@@ -115,12 +152,18 @@ class _DashSliderState extends State<DashSlider> {
           semanticFormatterCallback: (v) => _said(said(v)),
           onChangeStart: callback == null
               ? null
-              : (_) => setState(() => _dragging = true),
+              : (_) {
+                  // A finger on a thumb that is on its way ends the glide where
+                  // the finger is, though the value it reports may be the one
+                  // the thumb was going to.
+                  _dragging = true;
+                  _settle();
+                },
           onChanged: callback,
           onChangeEnd: callback == null
               ? null
               : (v) {
-                  setState(() => _dragging = false);
+                  _dragging = false;
                   widget.onChangeEnd?.call(v);
                 },
         );

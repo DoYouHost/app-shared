@@ -11,10 +11,15 @@ class _Host extends StatefulWidget {
     required this.initial,
     this.locked = false,
     this.ceiling = 100,
+    this.follow = true,
   });
 
   final double initial;
   final bool locked;
+
+  /// Whether the owner takes what the finger reports; one that does not never
+  /// rebuilds the slider for it.
+  final bool follow;
 
   /// The most the owner accepts, as a mix that keeps a share for every part.
   final double ceiling;
@@ -42,7 +47,9 @@ class _HostState extends State<_Host> {
         ? null
         : (v) {
             dragged.add(v);
-            setState(() => value = v > widget.ceiling ? widget.ceiling : v);
+            if (widget.follow) {
+              setState(() => value = v > widget.ceiling ? widget.ceiling : v);
+            }
           },
     onChangeEnd: locked ? null : dropped.add,
   );
@@ -74,6 +81,7 @@ void main() {
     bool reduced = false,
     bool locked = false,
     double ceiling = 100,
+    bool follow = true,
   }) => tester.pumpWidget(
     _app(
       reduced: reduced,
@@ -82,6 +90,7 @@ void main() {
         initial: initial,
         locked: locked,
         ceiling: ceiling,
+        follow: follow,
       ),
     ),
   );
@@ -323,5 +332,69 @@ void main() {
     expect(shown(tester), lessThanOrEqualTo(60));
     await tester.pumpAndSettle();
     expect(shown(tester), 60);
+  });
+
+  testWidgets('does not stand on the ceiling when the range shrinks under it', (
+    tester,
+  ) async {
+    Widget slider(double max, double value) => _app(
+      child: DashSlider(value: value, max: max, onChanged: (_) {}),
+    );
+    await tester.pumpWidget(slider(300, 250));
+    expect(shown(tester), 250);
+
+    // The ceiling falls to 100 and the value with it: a new range is not a
+    // value moving, so the thumb is at the value at once, not frozen on 100
+    // while an unseen glide from 250 runs out.
+    await tester.pumpWidget(slider(100, 80));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(shown(tester), 80);
+  });
+
+  testWidgets('a finger on a gliding thumb ends the glide where it is', (
+    tester,
+  ) async {
+    // An owner that does not rebuild the slider for what the finger reports.
+    await pump(tester, initial: 20, follow: false);
+    key.currentState!.set(80);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(shown(tester), inExclusiveRange(20, 80));
+
+    // Down on the track at the value the thumb is going to: the owner's value
+    // does not change, so only the finger can stop the glide.
+    final box = tester.getRect(find.byType(Slider));
+    final gesture = await tester.startGesture(
+      Offset(box.left + 24 + (box.width - 48) * 0.8, box.center.dy),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(shown(tester), 80);
+    await gesture.up();
+  });
+
+  testWidgets('tells a reader the value, at the middle of a division too', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _app(
+        child: DashSlider(
+          value: 14.5,
+          min: 1,
+          max: 99,
+          divisions: 98,
+          onChanged: (_) {},
+          semanticFormatterCallback: (v) => v.toStringAsFixed(1),
+        ),
+      ),
+    );
+
+    // The slider rounds 14.5 to its division 14; the value it leads to is 14.5.
+    expect(_spoken(tester), '14.5');
+    handle.dispose();
   });
 }
