@@ -16,6 +16,7 @@ export 'src/confirm_dialog.dart';
 export 'src/beside_or_below.dart';
 export 'src/content_grid.dart';
 export 'src/dash_app_bar.dart';
+export 'src/dash_banner.dart';
 export 'src/dash_dialog.dart';
 export 'src/dash_entrance.dart';
 export 'src/dash_icon_tile.dart';

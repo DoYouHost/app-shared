@@ -1,0 +1,125 @@
+import 'package:app_diagnostics/app_diagnostics.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:dash_ui/dash_ui.dart';
+
+import 'dash_icon_tile.dart';
+
+/// What a [DashBanner] reports, as the colour of its tile.
+enum DashBannerTone { error, warning, info }
+
+/// The one look of a banner: a short statement of what is wrong (or worth
+/// knowing) and, when there is something to open, the way to it.
+///
+/// A tinted tile with a glyph, a bold [title] and an optional quieter
+/// [subtitle]. With an [onTap] the whole row is the target (at least 48 dp tall)
+/// and ends in a chevron; there is no button, so a long line has the full width
+/// at 200 % text instead of competing with a button for it. Without one it is a
+/// plain statement.
+///
+/// [announce] reads the banner out when it appears: for the answer to the tap
+/// just made, as [InlineNote] does.
+class DashBanner extends StatelessWidget {
+  const DashBanner({
+    super.key,
+    required this.id,
+    required this.title,
+    this.subtitle,
+    this.icon,
+    this.tone = DashBannerTone.error,
+    this.onTap,
+    this.announce = false,
+  });
+
+  /// The name the tap records under in the diagnostic log.
+  final String id;
+  final String title;
+  final String? subtitle;
+
+  /// Replaces the tone's own glyph.
+  final IconData? icon;
+  final DashBannerTone tone;
+
+  /// `null` leaves the banner a statement with nothing to open.
+  final VoidCallback? onTap;
+  final bool announce;
+
+  static const double _tile = 40;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DashTokens.of(context);
+    final (fill, ink, glyph) = switch (tone) {
+      DashBannerTone.error => (
+        t.danger,
+        t.dangerInk,
+        Icons.warning_amber_rounded,
+      ),
+      DashBannerTone.warning => (
+        t.warning,
+        t.warningInk,
+        Icons.warning_amber_rounded,
+      ),
+      DashBannerTone.info => (
+        t.accentBlue,
+        t.accentBlueInk,
+        Icons.info_outline,
+      ),
+    };
+    final body = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        DashSpace.md,
+        DashSpace.sm,
+        DashSpace.sm,
+        DashSpace.sm,
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+        child: Row(
+          children: [
+            DashIconTile(
+              icon: icon ?? glyph,
+              size: _tile,
+              radius: DashRadius.md,
+              ink: ink,
+              fill: fill.withValues(alpha: DashAlpha.wash),
+            ),
+            const SizedBox(width: DashSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: t.bodyStrong),
+                  if (subtitle case final subtitle?)
+                    Text(subtitle, style: t.bodySoft),
+                ],
+              ),
+            ),
+            if (onTap != null)
+              Icon(Icons.chevron_right, color: t.textSecondary),
+          ],
+        ),
+      ),
+    );
+    final box = Material(
+      type: MaterialType.transparency,
+      child: Ink(
+        decoration: t.subCardBox(DashRadius.lg),
+        child: onTap == null
+            ? body
+            : logTag(
+                id,
+                InkWell(
+                  borderRadius: BorderRadius.circular(DashRadius.lg),
+                  onTap: onTap,
+                  child: body,
+                ),
+              ),
+      ),
+    );
+    final merged = MergeSemantics(child: box);
+    return announce
+        ? Semantics(container: true, liveRegion: true, child: merged)
+        : merged;
+  }
+}
