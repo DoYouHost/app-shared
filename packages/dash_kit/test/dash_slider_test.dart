@@ -12,6 +12,7 @@ class _Host extends StatefulWidget {
     this.locked = false,
     this.ceiling = 100,
     this.follow = true,
+    this.rebuildOnEnd = false,
   });
 
   final double initial;
@@ -20,6 +21,10 @@ class _Host extends StatefulWidget {
   /// Whether the owner takes what the finger reports; one that does not never
   /// rebuilds the slider for it.
   final bool follow;
+
+  /// The owner rebuilds when the finger lifts (a draft cleared, a flag lowered),
+  /// whether or not the value moved.
+  final bool rebuildOnEnd;
 
   /// The most the owner accepts, as a mix that keeps a share for every part.
   final double ceiling;
@@ -38,6 +43,9 @@ class _HostState extends State<_Host> {
 
   void lock() => setState(() => locked = true);
 
+  /// A rebuild for a reason of the owner's own, with the same value.
+  void rebuild() => setState(() {});
+
   @override
   Widget build(BuildContext context) => DashSlider(
     value: value,
@@ -51,7 +59,12 @@ class _HostState extends State<_Host> {
               setState(() => value = v > widget.ceiling ? widget.ceiling : v);
             }
           },
-    onChangeEnd: locked ? null : dropped.add,
+    onChangeEnd: locked
+        ? null
+        : (v) {
+            dropped.add(v);
+            if (widget.rebuildOnEnd) setState(() {});
+          },
   );
 }
 
@@ -82,6 +95,7 @@ void main() {
     bool locked = false,
     double ceiling = 100,
     bool follow = true,
+    bool rebuildOnEnd = false,
   }) => tester.pumpWidget(
     _app(
       reduced: reduced,
@@ -91,6 +105,7 @@ void main() {
         locked: locked,
         ceiling: ceiling,
         follow: follow,
+        rebuildOnEnd: rebuildOnEnd,
       ),
     ),
   );
@@ -463,4 +478,99 @@ void main() {
     expect(_spoken(tester), '14.5');
     handle.dispose();
   });
+
+  Future<(TestGesture, double)> holdGlidingThumb(
+    WidgetTester tester, {
+    bool follow = false,
+    bool rebuildOnEnd = false,
+  }) async {
+    await pump(tester, initial: 20, follow: follow, rebuildOnEnd: rebuildOnEnd);
+    key.currentState!.set(80);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final mid = shown(tester);
+    final box = tester.getRect(find.byType(Slider));
+    final gesture = await tester.startGesture(
+      Offset(box.left + 24 + (box.width - 48) * mid / 100, box.center.dy),
+    );
+    await tester.pump();
+    return (gesture, mid);
+  }
+
+  testWidgets('a thumb caught on its way stays with the finger, not with the '
+      'value it was going to', (tester) async {
+    // The owner takes what the finger reports, as a fan card does.
+    final (gesture, mid) = await holdGlidingThumb(tester, follow: true);
+
+    // The owner rebuilds for its own reasons (a poll), the value unchanged.
+    key.currentState!.rebuild();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // At the division the finger is on, a step or so from where it was caught.
+    expect(shown(tester), closeTo(mid, 5.001));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(shown(tester), closeTo(mid, 5.001), reason: 'it was dropped there');
+  });
+
+  testWidgets('a drop is where it lifted, though the owner rebuilds as it '
+      'lifts', (tester) async {
+    final (gesture, mid) = await holdGlidingThumb(
+      tester,
+      follow: true,
+      rebuildOnEnd: true,
+    );
+
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(shown(tester), closeTo(mid, 5.001));
+  });
+
+  testWidgets('what the finger reported to an owner that ignored it does not '
+      'make the next value jump', (tester) async {
+    final (gesture, _) = await holdGlidingThumb(tester);
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(shown(tester), 80, reason: 'back on the owner\'s value');
+    expect(
+      key.currentState!.dragged,
+      isNotEmpty,
+      reason: 'the finger did report',
+    );
+
+    // A later value is glided to, not snapped to by a report nobody consumed.
+    key.currentState!.set(30);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(shown(tester), inExclusiveRange(30, 80));
+  });
+
+  testWidgets(
+    'a held thumb that has reported nothing stays through a rebuild',
+    (tester) async {
+      await pump(tester, initial: 20, follow: false);
+      key.currentState!.set(80);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      final mid = shown(tester);
+
+      // A finger lands exactly on the thumb: the slider reports a start and, as
+      // the value it would report is the one it has, nothing more.
+      tester.widget<Slider>(find.byType(Slider)).onChangeStart!(mid);
+      await tester.pump();
+      key.currentState!.rebuild();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(shown(tester), closeTo(mid, 0.001));
+      tester.widget<Slider>(find.byType(Slider)).onChangeEnd!(mid);
+      await tester.pumpAndSettle();
+      expect(shown(tester), 80, reason: 'and on to the value once it lifts');
+    },
+  );
 }

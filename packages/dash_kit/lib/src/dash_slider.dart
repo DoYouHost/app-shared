@@ -63,10 +63,9 @@ class _DashSliderState extends State<DashSlider>
   /// A finger is on the thumb: the owner's value is followed, not glided to.
   bool _dragging = false;
 
-  /// The finger left in this frame, before the owner's rebuild for the last
-  /// thing it reported: that value is where the finger dropped the thumb, so it
-  /// is not glided to either.
-  bool _endedThisFrame = false;
+  /// The finger reported a value that the owner has not yet rebuilt the slider
+  /// for: the next [value] is the finger's, where it put or dropped the thumb.
+  bool _unseenChange = false;
 
   // The glide is owned here, not left to a `TweenAnimationBuilder`: a finger
   // landing on a thumb that is on its way, or a range that changes under it,
@@ -124,14 +123,19 @@ class _DashSliderState extends State<DashSlider>
     super.didUpdateWidget(old);
     // A slider locked under a finger never hears the finger leave, and would
     // stay "dragging" for good.
-    if (widget.onChanged == null) _dragging = false;
-    final dropped = _dragging || _endedThisFrame;
-    _endedThisFrame = false;
-    if (old.min != widget.min || old.max != widget.max || dropped) {
-      // A new range is not a value moving, and under a finger (or where it just
-      // lifted) the thumb is the finger's: neither is glided to.
+    if (widget.onChanged == null) {
+      _dragging = false;
+      _unseenChange = false;
+    }
+    final followed = _unseenChange;
+    _unseenChange = false;
+    if (old.min != widget.min || old.max != widget.max || followed) {
+      // A new range is not a value moving, and what the finger reported is
+      // where the thumb is: neither is glided to.
       _stand(_target);
-    } else if (_target != _to) {
+    } else if (!_dragging && _target != _to) {
+      // A held thumb stays under the finger whatever else changes; it goes to
+      // the value once the finger lifts.
       _glideToTarget();
     }
   }
@@ -140,6 +144,20 @@ class _DashSliderState extends State<DashSlider>
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  /// An owner that does not take what the finger reported never rebuilds the
+  /// slider for it; after the frame the report is stale, and the thumb goes to
+  /// the value it was held off.
+  void _afterOwnerRebuild() {
+    if (!_unseenChange) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted || !_unseenChange || _dragging) return;
+        _unseenChange = false;
+        if (_to != _target) _glideToTarget();
+      })
+      ..scheduleFrame();
   }
 
   String _said(double value) =>
@@ -184,22 +202,25 @@ class _DashSliderState extends State<DashSlider>
                   // A finger on a thumb that is on its way holds it where it
                   // is; it is the finger that moves it from here.
                   _dragging = true;
-                  _endedThisFrame = false;
+                  _unseenChange = false;
                   _stand(_shown);
                 },
-          onChanged: callback,
+          onChanged: callback == null
+              ? null
+              : (v) {
+                  _unseenChange = true;
+                  callback(v);
+                },
           onChangeEnd: callback == null
               ? null
               : (v) {
                   _dragging = false;
                   widget.onChangeEnd?.call(v);
-                  // Lifted without the owner's value moving: the thumb was
-                  // held off it, and goes there now.
-                  if (_to != _target) _glideToTarget();
-                  _endedThisFrame = true;
-                  WidgetsBinding.instance.addPostFrameCallback(
-                    (_) => _endedThisFrame = false,
-                  );
+                  // Lifted with nothing reported: the thumb was held off the
+                  // owner's value, and goes there now. When something was, the
+                  // owner's rebuild for it is on its way and decides.
+                  if (!_unseenChange && _to != _target) _glideToTarget();
+                  _afterOwnerRebuild();
                 },
         );
       },
