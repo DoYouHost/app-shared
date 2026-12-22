@@ -17,6 +17,14 @@ import 'package:material_ui/material_ui.dart';
 /// reader hears for a step up or down are the thumb's, carried over to the
 /// target, and a step that would leave the range is announced as the value
 /// itself. Where the system turned animations off it jumps.
+///
+/// What the owner does with a report is read from its rebuild in the frame of
+/// [onChanged]. A value that moved, or is the one reported, is taken; under the
+/// finger any value is, a ceiling the owner already had included. An owner that
+/// takes no report must not rebuild the slider in that frame while the finger
+/// is down, or its value is where the thumb goes; lifted in that frame, the
+/// thumb glides to a ceiling instead of standing on it. The two cannot be told
+/// apart from an owner that ignored the report and kept its value.
 class DashSlider extends StatefulWidget {
   const DashSlider({
     super.key,
@@ -70,9 +78,10 @@ class _DashSliderState extends State<DashSlider>
   /// A finger is on the thumb: the owner's value is followed, not glided to.
   bool _dragging = false;
 
-  /// The finger reported a value that the owner has not yet rebuilt the slider
-  /// for: the next [value] is the finger's, where it put or dropped the thumb.
-  bool _unseenChange = false;
+  /// What the finger last reported, until the owner has rebuilt the slider for
+  /// it (or the frame is over): the next [value] is the finger's, where it put
+  /// or dropped the thumb, if the owner took it.
+  double? _reported;
 
   // The glide is owned here, not left to a `TweenAnimationBuilder`: a finger
   // landing on a thumb that is on its way, or a range that changes under it,
@@ -132,10 +141,20 @@ class _DashSliderState extends State<DashSlider>
     // stay "dragging" for good.
     if (widget.onChanged == null) {
       _dragging = false;
-      _unseenChange = false;
+      _reported = null;
     }
-    final followed = _unseenChange;
-    _unseenChange = false;
+    // A value of the owner's own that lands in the frame of a report cannot be
+    // told from its answer to it; as with a plain [Slider], what the owner says
+    // is where the thumb goes.
+    final reported = _reported;
+    _reported = null;
+    // Under the finger what the owner answers is the thumb's, a ceiling it
+    // already had included. Lifted, the report was taken if the value moved or
+    // is the one reported: an owner that kept its old value (an edit it commits
+    // on lifting) did not, and the thumb glides to it.
+    final followed =
+        reported != null &&
+        (_dragging || old.value != widget.value || reported == _target);
     if (old.min != widget.min || old.max != widget.max || followed) {
       // A new range is not a value moving, and what the finger reported is
       // where the thumb is: neither is glided to.
@@ -162,7 +181,7 @@ class _DashSliderState extends State<DashSlider>
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         if (!mounted) return;
-        _unseenChange = false;
+        _reported = null;
         if (!_dragging && _to != _target) _glideToTarget();
       })
       ..scheduleFrame();
@@ -210,14 +229,14 @@ class _DashSliderState extends State<DashSlider>
                   // A finger on a thumb that is on its way holds it where it
                   // is; it is the finger that moves it from here.
                   _dragging = true;
-                  _unseenChange = false;
+                  _reported = null;
                   _stand(_shown);
                   widget.onChangeStart?.call(v);
                 },
           onChanged: callback == null
               ? null
               : (v) {
-                  _unseenChange = true;
+                  _reported = v;
                   callback(v);
                   _settleAfterFrame();
                 },

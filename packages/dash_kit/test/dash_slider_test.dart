@@ -651,4 +651,117 @@ void main() {
     await pump(tester, locked: true);
     expect(tester.widget<Slider>(find.byType(Slider)).onChangeStart, isNull);
   });
+
+  testWidgets('a flick the owner ignored, lifted in the same frame, glides on '
+      'to the value though the owner rebuilds as it lifts', (tester) async {
+    await pump(tester, initial: 20, follow: false, rebuildOnEnd: true);
+    key.currentState!.set(80);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final mid = shown(tester);
+
+    // A tap on the track or a fast flick: start, report and end in one go.
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    slider.onChangeStart!(mid);
+    slider.onChanged!(50);
+    slider.onChangeEnd!(50);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(shown(tester), inExclusiveRange(mid - 0.001, 79));
+    await tester.pumpAndSettle();
+    expect(shown(tester), 80);
+  });
+
+  testWidgets('a report the owner took at the value it already had is still '
+      'where the thumb stands', (tester) async {
+    await pump(tester, initial: 20);
+    key.currentState!.set(80);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+
+    // The finger catches the thumb on its way and takes it to where it was
+    // going: the owner's value does not change by it.
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    slider.onChangeStart!(shown(tester));
+    slider.onChanged!(80);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(shown(tester), 80);
+  });
+
+  testWidgets('the owner\'s own new value, in the frame of a report it did not '
+      'take, is the owner\'s: a controlled slider shows what it is given', (
+    tester,
+  ) async {
+    await pump(tester, initial: 70, follow: false);
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    slider.onChangeStart!(70);
+    slider.onChanged!(55);
+    // A poll lands in the same frame, with a value of the owner's own: nothing
+    // tells it apart from the owner's answer to the report.
+    key.currentState!.set(30);
+    await tester.pump();
+
+    expect(shown(tester), 30);
+  });
+
+  testWidgets('a thumb caught on its way and dragged past the owner\'s ceiling '
+      'stands on the ceiling', (tester) async {
+    await pump(tester, initial: 20, ceiling: 60);
+    key.currentState!.set(60);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final mid = shown(tester);
+    expect(mid, inExclusiveRange(20, 60));
+
+    // The finger takes the thumb on its way and goes past what the owner
+    // allows: the owner answers with the ceiling it already had.
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    slider.onChangeStart!(mid);
+    slider.onChanged!(70);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(shown(tester), 60);
+  });
+
+  testWidgets('under a finger, an owner that took no report but rebuilds in '
+      'its frame has its value shown, as a plain slider would', (tester) async {
+    await pump(tester, initial: 20, follow: false);
+    key.currentState!.set(80);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final mid = shown(tester);
+
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    slider.onChangeStart!(mid);
+    slider.onChanged!(mid + 5);
+    key.currentState!.rebuild();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(shown(tester), 80);
+  });
+
+  testWidgets('lifted in the frame of a report at a ceiling the owner already '
+      'had, the thumb glides to it', (tester) async {
+    await pump(tester, initial: 20, ceiling: 60);
+    key.currentState!.set(60);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final mid = shown(tester);
+
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    slider.onChangeStart!(mid);
+    slider.onChanged!(70);
+    slider.onChangeEnd!(70);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(shown(tester), inExclusiveRange(mid - 0.001, 60));
+
+    await tester.pumpAndSettle();
+    expect(shown(tester), 60);
+  });
 }
