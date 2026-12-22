@@ -13,6 +13,7 @@ class _Host extends StatefulWidget {
     this.ceiling = 100,
     this.follow = true,
     this.rebuildOnEnd = false,
+    this.commitOnEnd = false,
   });
 
   final double initial;
@@ -26,6 +27,10 @@ class _Host extends StatefulWidget {
   /// whether or not the value moved.
   final bool rebuildOnEnd;
 
+  /// The owner takes the value only when the finger lifts, as a fan card does
+  /// with what it sends.
+  final bool commitOnEnd;
+
   /// The most the owner accepts, as a mix that keeps a share for every part.
   final double ceiling;
 
@@ -36,6 +41,7 @@ class _Host extends StatefulWidget {
 class _HostState extends State<_Host> {
   late double value = widget.initial;
   late bool locked = widget.locked;
+  final started = <double>[];
   final dragged = <double>[];
   final dropped = <double>[];
 
@@ -51,6 +57,7 @@ class _HostState extends State<_Host> {
     value: value,
     max: 100,
     divisions: 20,
+    onChangeStart: locked ? null : started.add,
     onChanged: locked
         ? null
         : (v) {
@@ -63,6 +70,7 @@ class _HostState extends State<_Host> {
         ? null
         : (v) {
             dropped.add(v);
+            if (widget.commitOnEnd) setState(() => value = v);
             if (widget.rebuildOnEnd) setState(() {});
           },
   );
@@ -96,6 +104,7 @@ void main() {
     double ceiling = 100,
     bool follow = true,
     bool rebuildOnEnd = false,
+    bool commitOnEnd = false,
   }) => tester.pumpWidget(
     _app(
       reduced: reduced,
@@ -106,6 +115,7 @@ void main() {
         ceiling: ceiling,
         follow: follow,
         rebuildOnEnd: rebuildOnEnd,
+        commitOnEnd: commitOnEnd,
       ),
     ),
   );
@@ -573,4 +583,72 @@ void main() {
       expect(shown(tester), 80, reason: 'and on to the value once it lifts');
     },
   );
+
+  testWidgets('a held thumb stays under the finger when the owner took none '
+      'of what it reported, whatever else rebuilds it', (tester) async {
+    final (gesture, mid) = await holdGlidingThumb(tester);
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump();
+
+    // The owner rebuilds for a reason of its own, a frame later than the report.
+    key.currentState!.rebuild();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(shown(tester), closeTo(mid, 5.001));
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('lifted after a report the owner ignored, the thumb glides on to '
+      'the value though the owner rebuilds as it lifts', (tester) async {
+    final (gesture, mid) = await holdGlidingThumb(tester, rebuildOnEnd: true);
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(shown(tester), inExclusiveRange(mid, 80));
+    await tester.pumpAndSettle();
+    expect(shown(tester), 80);
+  });
+
+  testWidgets('a thumb caught inside its division and sent where it was does '
+      'not set off for the old value first', (tester) async {
+    await pump(tester, initial: 20, commitOnEnd: true);
+    key.currentState!.set(80);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final mid = shown(tester);
+
+    // A finger on the thumb reports a start and, with no division crossed,
+    // nothing more; the owner takes what it lifts with on the end.
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    slider.onChangeStart!(mid);
+    await tester.pump();
+    slider.onChangeEnd!(mid);
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(shown(tester), closeTo(mid, 0.001), reason: 'frame $i');
+    }
+    await tester.pumpAndSettle();
+    expect(shown(tester), closeTo(mid, 0.001));
+  });
+
+  testWidgets('tells the owner where a gliding thumb was taken, not where it '
+      'was going', (tester) async {
+    final (gesture, mid) = await holdGlidingThumb(tester, follow: true);
+
+    expect(key.currentState!.started, hasLength(1));
+    expect(key.currentState!.started.single, closeTo(mid, 5.001));
+    expect(key.currentState!.started.single, lessThan(80));
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a locked slider hears no start', (tester) async {
+    await pump(tester, locked: true);
+    expect(tester.widget<Slider>(find.byType(Slider)).onChangeStart, isNull);
+  });
 }

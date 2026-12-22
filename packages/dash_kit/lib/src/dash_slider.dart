@@ -22,6 +22,7 @@ class DashSlider extends StatefulWidget {
     super.key,
     required this.value,
     required this.onChanged,
+    this.onChangeStart,
     this.onChangeEnd,
     this.min = 0,
     this.max = 1,
@@ -37,6 +38,12 @@ class DashSlider extends StatefulWidget {
   /// track and for a step by keyboard or by a reader. Null makes the slider a
   /// reading, as with [Slider].
   final ValueChanged<double>? onChanged;
+
+  /// Called once, with where the finger took the thumb. A thumb that was on its
+  /// way is taken where it is, not where the owner's [value] is going: an owner
+  /// that shows the value elsewhere (a reading beside the slider) shows the
+  /// thumb's from here, as nothing is reported until a division is crossed.
+  final ValueChanged<double>? onChangeStart;
 
   /// Called once, with where the finger left the thumb.
   final ValueChanged<double>? onChangeEnd;
@@ -146,16 +153,17 @@ class _DashSliderState extends State<DashSlider>
     super.dispose();
   }
 
-  /// An owner that does not take what the finger reported never rebuilds the
-  /// slider for it; after the frame the report is stale, and the thumb goes to
-  /// the value it was held off.
-  void _afterOwnerRebuild() {
-    if (!_unseenChange) return;
+  /// A report is for the owner's rebuild in the frame it was made: an owner that
+  /// does not take it (a value it already has, a draft it keeps for the end)
+  /// never rebuilds the slider for it, and a report left standing would turn
+  /// the owner's next rebuild, whenever it came, into a leap. After the frame it
+  /// is stale; a thumb that is not held goes on to the owner's value.
+  void _settleAfterFrame() {
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
-        if (!mounted || !_unseenChange || _dragging) return;
+        if (!mounted) return;
         _unseenChange = false;
-        if (_to != _target) _glideToTarget();
+        if (!_dragging && _to != _target) _glideToTarget();
       })
       ..scheduleFrame();
   }
@@ -198,29 +206,30 @@ class _DashSliderState extends State<DashSlider>
           semanticFormatterCallback: (v) => _said(said(v)),
           onChangeStart: callback == null
               ? null
-              : (_) {
+              : (v) {
                   // A finger on a thumb that is on its way holds it where it
                   // is; it is the finger that moves it from here.
                   _dragging = true;
                   _unseenChange = false;
                   _stand(_shown);
+                  widget.onChangeStart?.call(v);
                 },
           onChanged: callback == null
               ? null
               : (v) {
                   _unseenChange = true;
                   callback(v);
+                  _settleAfterFrame();
                 },
           onChangeEnd: callback == null
               ? null
               : (v) {
                   _dragging = false;
                   widget.onChangeEnd?.call(v);
-                  // Lifted with nothing reported: the thumb was held off the
-                  // owner's value, and goes there now. When something was, the
-                  // owner's rebuild for it is on its way and decides.
-                  if (!_unseenChange && _to != _target) _glideToTarget();
-                  _afterOwnerRebuild();
+                  // Lifted with nothing taken by the owner: the thumb was held
+                  // off its value and goes there, after the owner's own rebuild
+                  // for the lift, which may move the value first.
+                  _settleAfterFrame();
                 },
         );
       },
