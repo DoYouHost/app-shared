@@ -353,7 +353,7 @@ void main() {
     expect(shown(tester), 80);
   });
 
-  testWidgets('a finger on a gliding thumb ends the glide where it is', (
+  testWidgets('a finger on a gliding thumb holds it, and lifting sends it on', (
     tester,
   ) async {
     // An owner that does not rebuild the slider for what the finger reports.
@@ -361,19 +361,85 @@ void main() {
     key.currentState!.set(80);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
-    expect(shown(tester), inExclusiveRange(20, 80));
+    final mid = shown(tester);
+    expect(mid, inExclusiveRange(20, 80));
 
-    // Down on the track at the value the thumb is going to: the owner's value
-    // does not change, so only the finger can stop the glide.
     final box = tester.getRect(find.byType(Slider));
-    final gesture = await tester.startGesture(
-      Offset(box.left + 24 + (box.width - 48) * 0.8, box.center.dy),
-    );
+    double xOf(double v) => box.left + 24 + (box.width - 48) * v / 100;
+    final gesture = await tester.startGesture(Offset(xOf(mid), box.center.dy));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // Under the finger, not teleported to where the glide was going.
+    expect(shown(tester), closeTo(mid, 1.5));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(shown(tester), 80, reason: 'on to the value once the finger lifts');
+  });
+
+  testWidgets('a drop in the frame of the last move lands where it dropped', (
+    tester,
+  ) async {
+    await pump(tester, initial: 20);
+    final box = tester.getRect(find.byType(Slider));
+    double xOf(double v) => box.left + 24 + (box.width - 48) * v / 100;
+
+    // Move and lift with no frame between, as a flick does.
+    final gesture = await tester.startGesture(Offset(xOf(20), box.center.dy));
+    await tester.pump();
+    await gesture.moveTo(Offset(xOf(75), box.center.dy));
+    await gesture.up();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
 
+    final host = key.currentState!;
+    expect(
+      shown(tester),
+      closeTo(host.value, 0.001),
+      reason: 'no trailing glide',
+    );
+  });
+
+  testWidgets('a step by a reader in the middle of a glide does not leap', (
+    tester,
+  ) async {
+    await pump(tester, initial: 20);
+    key.currentState!.set(80);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final mid = shown(tester);
+
+    final handle = tester.ensureSemantics();
+    tester.semantics.performAction(
+      find.semantics.byAction(SemanticsAction.increase),
+      SemanticsAction.increase,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    handle.dispose();
+
+    // The step is taken from the thumb, so it ends near it: not at 80, where the
+    // glide was going, and not travelling back from there.
+    final host = key.currentState!;
+    expect(shown(tester), closeTo(host.value, 0.001));
+    expect(host.value, inExclusiveRange(mid, 80));
+  });
+
+  testWidgets('ends a glide that is running when animations are turned off', (
+    tester,
+  ) async {
+    await pump(tester, initial: 20);
+    key.currentState!.set(80);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(shown(tester), inExclusiveRange(20, 80));
+
+    await tester.pumpWidget(
+      _app(reduced: true, child: _Host(key: key, initial: 20)),
+    );
+    await tester.pump();
+
     expect(shown(tester), 80);
-    await gesture.up();
   });
 
   testWidgets('tells a reader the value, at the middle of a division too', (

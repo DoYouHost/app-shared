@@ -63,6 +63,11 @@ class _DashSliderState extends State<DashSlider>
   /// A finger is on the thumb: the owner's value is followed, not glided to.
   bool _dragging = false;
 
+  /// The finger left in this frame, before the owner's rebuild for the last
+  /// thing it reported: that value is where the finger dropped the thumb, so it
+  /// is not glided to either.
+  bool _endedThisFrame = false;
+
   // The glide is owned here, not left to a `TweenAnimationBuilder`: a finger
   // landing on a thumb that is on its way, or a range that changes under it,
   // has to end the glide at once, and a builder only restarts on a new target.
@@ -82,11 +87,36 @@ class _DashSliderState extends State<DashSlider>
     return (_from + (_to - _from) * t).clamp(widget.min, widget.max);
   }
 
-  /// The thumb stands at the value, with no glide left.
-  void _settle() {
+  /// The thumb stands at [at], with no glide left.
+  void _stand(double at) {
     _controller.stop();
-    _from = _to = _target;
+    _from = _to = at;
     _controller.value = 1;
+  }
+
+  /// From where the thumb is to the owner's value; at once where the system
+  /// turned animations off.
+  void _glideToTarget() {
+    final from = _shown;
+    final duration = DashMotion.of(context, DashMotion.value);
+    if (duration == Duration.zero) {
+      _stand(_target);
+      return;
+    }
+    _from = from;
+    _to = _target;
+    _controller
+      ..duration = duration
+      ..forward(from: 0);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Animations turned off while a glide runs: it ends here, not 450 ms later.
+    if (DashMotion.reduced(context) && _controller.isAnimating) {
+      _stand(_target);
+    }
   }
 
   @override
@@ -95,16 +125,14 @@ class _DashSliderState extends State<DashSlider>
     // A slider locked under a finger never hears the finger leave, and would
     // stay "dragging" for good.
     if (widget.onChanged == null) _dragging = false;
-    if (old.min != widget.min || old.max != widget.max || _dragging) {
-      // A new range is not a value moving, and under a finger the thumb is the
-      // finger's: neither is glided to.
-      _settle();
+    final dropped = _dragging || _endedThisFrame;
+    _endedThisFrame = false;
+    if (old.min != widget.min || old.max != widget.max || dropped) {
+      // A new range is not a value moving, and under a finger (or where it just
+      // lifted) the thumb is the finger's: neither is glided to.
+      _stand(_target);
     } else if (_target != _to) {
-      _from = _shown;
-      _to = _target;
-      _controller
-        ..duration = DashMotion.of(context, DashMotion.value)
-        ..forward(from: 0);
+      _glideToTarget();
     }
   }
 
@@ -153,11 +181,11 @@ class _DashSliderState extends State<DashSlider>
           onChangeStart: callback == null
               ? null
               : (_) {
-                  // A finger on a thumb that is on its way ends the glide where
-                  // the finger is, though the value it reports may be the one
-                  // the thumb was going to.
+                  // A finger on a thumb that is on its way holds it where it
+                  // is; it is the finger that moves it from here.
                   _dragging = true;
-                  _settle();
+                  _endedThisFrame = false;
+                  _stand(_shown);
                 },
           onChanged: callback,
           onChangeEnd: callback == null
@@ -165,6 +193,13 @@ class _DashSliderState extends State<DashSlider>
               : (v) {
                   _dragging = false;
                   widget.onChangeEnd?.call(v);
+                  // Lifted without the owner's value moving: the thumb was
+                  // held off it, and goes there now.
+                  if (_to != _target) _glideToTarget();
+                  _endedThisFrame = true;
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => _endedThisFrame = false,
+                  );
                 },
         );
       },
