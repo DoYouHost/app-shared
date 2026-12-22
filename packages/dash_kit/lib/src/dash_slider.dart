@@ -21,6 +21,7 @@ class DashSlider extends StatefulWidget {
     this.max = 1,
     this.divisions,
     this.label,
+    this.activeColor,
     this.semanticFormatterCallback,
   });
 
@@ -37,6 +38,9 @@ class DashSlider extends StatefulWidget {
   final double max;
   final int? divisions;
   final String? label;
+
+  /// The theme's slider colour when null.
+  final Color? activeColor;
 
   /// What a screen reader says for a value; it is only ever given the value the
   /// slider is going to. The default is the percentage of the range.
@@ -72,6 +76,7 @@ class _DashSliderState extends State<DashSlider> {
         max: widget.max,
         divisions: widget.divisions,
         label: widget.label,
+        activeColor: widget.activeColor,
         semanticFormatterCallback: (_) => _said(target),
         onChanged: live
             ? (v) {

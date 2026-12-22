@@ -185,4 +185,22 @@ void main() {
     expect(_spoken(tester), '40 per cent');
     handle.dispose();
   });
+
+  testWidgets('passes its colour on to the slider', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        child: DashSlider(
+          value: 40,
+          max: 100,
+          activeColor: const Color(0xFF123456),
+          onChanged: (_) {},
+        ),
+      ),
+    );
+
+    expect(
+      tester.widget<Slider>(find.byType(Slider)).activeColor,
+      const Color(0xFF123456),
+    );
+  });
 }
