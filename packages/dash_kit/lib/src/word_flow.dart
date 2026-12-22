@@ -17,8 +17,9 @@ import 'package:flutter/widgets.dart';
 /// the reveal: the word after a growing word slides over with it, a line made of
 /// growing words grows with them.
 ///
-/// The widget only lays out. A child that should fade or be clipped to its
-/// revealed part does so itself, off the same animation. Left to right only: no
+/// The widget lays out and keeps a word from painting below its line. A child
+/// that should fade or be clipped to its revealed width does so itself, off the
+/// same animation. Left to right only: no
 /// right-to-left locale is shipped (shortcut: mirror the line when one is).
 class WordFlow extends MultiChildRenderObjectWidget {
   const WordFlow({
@@ -48,13 +49,21 @@ class WordFlow extends MultiChildRenderObjectWidget {
   }
 }
 
-class _FlowParentData extends ContainerBoxParentData<RenderBox> {}
+class _FlowParentData extends ContainerBoxParentData<RenderBox> {
+  /// How tall the line the word is on is now, which is less than the word while
+  /// the line is part-way.
+  double clipHeight = 0;
+}
 
 class RenderWordFlow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _FlowParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _FlowParentData> {
-  RenderWordFlow(this._spacing, this._runSpacing, this._reveals);
+  RenderWordFlow(
+    this._spacing,
+    this._runSpacing,
+    List<Animation<double>> reveals,
+  ) : _reveals = List.of(reveals);
 
   double _spacing;
   double get spacing => _spacing;
@@ -74,9 +83,10 @@ class RenderWordFlow extends RenderBox
 
   List<Animation<double>> _reveals;
   set reveals(List<Animation<double>> value) {
+    // Compared with a copy: a caller may change its own list in place.
     if (listEquals(value, _reveals)) return;
     if (attached) _unlisten();
-    _reveals = value;
+    _reveals = List.of(value);
     if (attached) _listen();
     markNeedsLayout();
   }
@@ -116,7 +126,7 @@ class RenderWordFlow extends RenderBox
       i < _reveals.length ? _reveals[i].value.clamp(0.0, 1.0) : 1.0;
 
   /// The size, and where each child goes (hidden ones, at zero).
-  (Size, List<Offset>) _layout(
+  (Size, List<Offset>, List<double>) _layout(
     BoxConstraints constraints,
     ChildLayouter layoutChild,
   ) {
@@ -131,7 +141,8 @@ class RenderWordFlow extends RenderBox
       if (_reveal(i) <= 0) continue;
       final needs =
           (lines.isEmpty || lines.last.isEmpty ? 0 : spacing) + sizes[i].width;
-      if (lines.isEmpty || fullX + needs > constraints.maxWidth && fullX > 0) {
+      if (lines.isEmpty ||
+          lines.last.isNotEmpty && fullX + needs > constraints.maxWidth) {
         lines.add([]);
         fullX = 0;
       }
@@ -139,6 +150,7 @@ class RenderWordFlow extends RenderBox
       lines.last.add(i);
     }
     final offsets = List<Offset>.filled(sizes.length, Offset.zero);
+    final clips = List<double>.filled(sizes.length, 0);
     var y = 0.0;
     var width = 0.0;
     var earlierLines = 0.0;
@@ -161,11 +173,15 @@ class RenderWordFlow extends RenderBox
         lineHeight = math.max(lineHeight, sizes[i].height * r);
       }
       width = math.max(width, x);
+      for (final i in line) {
+        clips[i] = lineHeight;
+      }
       y += lineHeight;
     }
     return (
       Size(constraints.constrainWidth(width), constraints.constrainHeight(y)),
       offsets,
+      clips,
     );
   }
 
@@ -175,28 +191,27 @@ class RenderWordFlow extends RenderBox
 
   @override
   void performLayout() {
-    final (size, offsets) = _layout(constraints, ChildLayoutHelper.layoutChild);
+    final (size, offsets, clips) = _layout(
+      constraints,
+      ChildLayoutHelper.layoutChild,
+    );
     this.size = size;
-    _partway = [
-      for (var i = 0; i < childCount; i++) _reveal(i),
-    ].any((r) => r > 0 && r < 1);
     var i = 0;
     for (var c = firstChild; c != null; c = childAfter(c)) {
-      (c.parentData! as _FlowParentData).offset = offsets[i++];
+      final data = c.parentData! as _FlowParentData;
+      data.offset = offsets[i];
+      data.clipHeight = clips[i++];
     }
   }
-
-  /// Whether any word is part-way: only then does a word paint outside the
-  /// room it takes (a line is as tall as its reveal), so only then is it clipped.
-  bool _partway = false;
 
   @override
   double computeMinIntrinsicWidth(double height) {
     var widest = 0.0;
     var i = 0;
     for (var c = firstChild; c != null; c = childAfter(c)) {
-      if (_reveal(i++) > 0) {
-        widest = math.max(widest, c.getMinIntrinsicWidth(double.infinity));
+      final r = _reveal(i++);
+      if (r > 0) {
+        widest = math.max(widest, c.getMinIntrinsicWidth(double.infinity) * r);
       }
     }
     return widest;
@@ -271,24 +286,33 @@ class RenderWordFlow extends RenderBox
   }
 
   @override
-  void paint(PaintingContext context, Offset offset) {
-    if (_partway) {
-      context.pushClipRect(
-        needsCompositing,
-        offset,
-        Offset.zero & size,
-        _paint,
-      );
-    } else {
-      _paint(context, offset);
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    var i = 0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      if (_reveal(i++) > 0) visitor(c);
     }
   }
 
-  void _paint(PaintingContext context, Offset offset) {
+  @override
+  void paint(PaintingContext context, Offset offset) {
     var i = 0;
     for (var c = firstChild; c != null; c = childAfter(c)) {
       if (_reveal(i++) <= 0) continue;
-      context.paintChild(c, (c.parentData! as _FlowParentData).offset + offset);
+      final data = c.parentData! as _FlowParentData;
+      final at = data.offset + offset;
+      // A line that is part-way is shorter than the word on it: what is below
+      // that is not painted, or it would cover the line under it. (Across the
+      // line the child clips itself, off the same reveal.)
+      if (data.clipHeight < c.size.height) {
+        context.pushClipRect(
+          needsCompositing,
+          at,
+          Offset.zero & Size(c.size.width, data.clipHeight),
+          (context, offset) => context.paintChild(c!, offset),
+        );
+      } else {
+        context.paintChild(c, at);
+      }
     }
   }
 }

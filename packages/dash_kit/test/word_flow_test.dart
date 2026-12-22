@@ -146,8 +146,8 @@ void main() {
     expect(at(tester, 2).dx, lessThan(0.2));
   });
 
-  testWidgets('a word that is leaving in the middle keeps both of its gaps '
-      'until it is gone', (tester) async {
+  testWidgets('a word that is leaving in the middle keeps the gap between its '
+      'neighbours until it is gone', (tester) async {
     await tester.pumpWidget(flow([20, 20, 20], reveals: [1, 0.001, 1]));
     final almost = at(tester, 2).dx;
 
@@ -340,6 +340,110 @@ void main() {
       ),
     );
     expect(size(tester).height, 2 * height + runSpacing);
+  });
+
+  testWidgets('a list of reveals changed in place is still noticed', (
+    tester,
+  ) async {
+    final reveals = <Animation<double>>[kAlwaysCompleteAnimation];
+    final spy = _Spy();
+    Widget flowOf(List<Widget> children) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 100),
+          child: WordFlow(
+            spacing: spacing,
+            runSpacing: runSpacing,
+            reveals: reveals,
+            children: children,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      flowOf(const [SizedBox(width: 40, height: height)]),
+    );
+
+    reveals.add(spy);
+    await tester.pumpWidget(
+      flowOf(const [
+        SizedBox(width: 40, height: height),
+        SizedBox(width: 30, height: height),
+      ]),
+    );
+
+    expect(spy.listeners, 1, reason: 'listened to though the list is the same');
+    spy.set(1);
+    await tester.pump();
+    expect(size(tester).width, 40 + spacing + 30);
+
+    // And again: the list the flow holds is its own, not the caller's.
+    final other = _Spy();
+    reveals[1] = other;
+    await tester.pumpWidget(
+      flowOf(const [
+        SizedBox(width: 40, height: height),
+        SizedBox(width: 20, height: height),
+      ]),
+    );
+    expect(spy.listeners, 0);
+    expect(other.listeners, 1);
+  });
+
+  testWidgets('the smallest width a word flow needs is never above the width '
+      'it wants', (tester) async {
+    await tester.pumpWidget(flow([100], reveals: [0.2]));
+    final box = tester.renderObject<RenderBox>(find.byType(WordFlow));
+
+    expect(
+      box.getMinIntrinsicWidth(double.infinity),
+      lessThanOrEqualTo(box.getMaxIntrinsicWidth(double.infinity)),
+    );
+  });
+
+  testWidgets('a word that is not there is out of semantics', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: WordFlow(
+            spacing: spacing,
+            runSpacing: runSpacing,
+            reveals: const [
+              AlwaysStoppedAnimation(1),
+              AlwaysStoppedAnimation(0),
+            ],
+            children: const [Text('here'), Text('gone')],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.bySemanticsLabel('here'), findsOneWidget);
+    expect(find.bySemanticsLabel('gone'), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('a word after an empty first word still wraps by its width', (
+    tester,
+  ) async {
+    await tester.pumpWidget(flow([0, 95]));
+
+    expect(at(tester, 1), const Offset(0, height + runSpacing));
+  });
+
+  testWidgets('a line that is part-way does not paint over the one below', (
+    tester,
+  ) async {
+    RenderObject box() => tester.renderObject(find.byType(WordFlow));
+
+    await tester.pumpWidget(flow([60, 45], reveals: [0.5, 1]));
+
+    expect(box(), paints..clipRect(rect: const Rect.fromLTWH(0, 0, 60, 10)));
   });
 
   testWidgets('another set of reveals is listened to, the old one let go', (
