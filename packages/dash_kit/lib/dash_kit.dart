@@ -19,6 +19,7 @@ export 'src/dash_app_bar.dart';
 export 'src/dash_entrance.dart';
 export 'src/dash_icon_tile.dart';
 export 'src/dash_fade_through_stack.dart';
+export 'src/dash_fade_through_switcher.dart';
 export 'src/dash_input.dart';
 export 'src/dash_progress_bar.dart';
 export 'src/dash_rise_in.dart';

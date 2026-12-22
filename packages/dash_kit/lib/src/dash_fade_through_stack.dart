@@ -1,6 +1,8 @@
 import 'package:dash_ui/dash_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import 'fade_through.dart';
+
 /// The branches of a bottom navigation, all kept mounted, with the one on screen
 /// changing by Material's *fade through*: the old screen fades out, then the new
 /// one fades in while it grows from 92 % to full size.
@@ -33,9 +35,6 @@ class DashFadeThroughStack extends StatefulWidget {
 
 class _DashFadeThroughStackState extends State<DashFadeThroughStack>
     with SingleTickerProviderStateMixin {
-  /// The part of the change spent fading the old screen out.
-  static const _outEnd = 0.3;
-
   late final AnimationController _controller =
       AnimationController(vsync: this, duration: DashMotion.screen, value: 1)
         ..addStatusListener((status) {
@@ -61,20 +60,13 @@ class _DashFadeThroughStackState extends State<DashFadeThroughStack>
       _controller.value = 1;
     } else {
       // Read before the controller starts over.
-      final arriving = _arrival(_controller.value);
+      final arriving = fadeThroughArrival(_controller.value);
       _fromOpacity = _from == null ? 1 : arriving;
-      _fromScale = _from == null ? 1 : _scaleOf(arriving);
+      _fromScale = _from == null ? 1 : fadeThroughScale(arriving);
       _from = old.index;
       _controller.forward(from: 0);
     }
   }
-
-  /// How far in the arriving screen is at [t]: nothing while the old one is
-  /// still going out.
-  static double _arrival(double t) =>
-      const Interval(_outEnd, 1, curve: Curves.decelerate).transform(t);
-
-  static double _scaleOf(double arrival) => 0.92 + 0.08 * arrival;
 
   @override
   void dispose() {
@@ -118,15 +110,14 @@ class _DashFadeThroughStackState extends State<DashFadeThroughStack>
                 final t = _controller.value;
                 final arriving = active && _from != null;
                 final opacity = leaving
-                    ? _fromOpacity *
-                          (1 - const Interval(0, _outEnd).transform(t))
+                    ? fadeThroughLeaving(t, from: _fromOpacity)
                     : arriving
-                    ? _arrival(t)
+                    ? fadeThroughArrival(t)
                     : 1.0;
                 final scale = leaving
                     ? _fromScale
                     : arriving
-                    ? _scaleOf(_arrival(t))
+                    ? fadeThroughScale(fadeThroughArrival(t))
                     : 1.0;
                 return Opacity(
                   opacity: opacity,
