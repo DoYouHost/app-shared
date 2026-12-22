@@ -215,6 +215,10 @@ abstract final class DashMotion {
   /// 210 ms in.
   static const Duration screen = Duration(milliseconds: 300);
 
+  /// A dialog arriving: a fade and a short grow. Shorter than [screen], because
+  /// a question that sits in the middle of the screen should not make anyone wait.
+  static const Duration dialog = Duration(milliseconds: 200);
+
   /// The gap between two surfaces arriving one after another.
   static const Duration stagger = Duration(milliseconds: 80);
 

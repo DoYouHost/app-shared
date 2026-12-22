@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:app_diagnostics/app_diagnostics.dart';
 
+import 'dash_dialog.dart';
+
 /// Shared single-line text prompt (new folder, rename, new tag…). Sibling of
 /// [confirmDialog]: same reason to exist — the same dialog was being rebuilt per
 /// screen, and each copy had to remember to dispose its controller.
@@ -24,8 +26,8 @@ Future<String?> promptName(
   int maxLines = 1,
   TextInputType? keyboardType,
 }) async {
-  final name = await showDialog<String>(
-    context: context,
+  final name = await dashDialog<String>(
+    context,
     builder: (_) => _PromptNameDialog(
       title: title,
       label: label,

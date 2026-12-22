@@ -5,6 +5,8 @@ import 'package:dash_ui/dash_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
+import 'dash_dialog.dart';
+
 /// Asks before doing something. `true` only when the user confirms; the cancel
 /// button, the barrier and back all answer `false`.
 ///
@@ -31,8 +33,8 @@ Future<bool> confirmDialog(
   IconData? icon,
 }) async {
   final t = DashTokens.of(context);
-  final confirmed = await showDialog<bool>(
-    context: context,
+  final confirmed = await dashDialog<bool>(
+    context,
     builder: (dialogContext) => logSurface(
       id,
       AlertDialog(

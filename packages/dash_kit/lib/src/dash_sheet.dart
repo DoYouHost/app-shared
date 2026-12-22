@@ -1,9 +1,20 @@
+import 'package:dash_ui/dash_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Scrim behind a sheet that draws its own surface: darker than Material's, so
 /// the screen underneath reads as a dimmed backdrop rather than a half-rendered
 /// glitch bleeding through the sheet's rounded top.
 const Color dashSheetBarrier = Color(0xB3000000);
+
+/// How a sheet arrives: [DashMotion.screen] on the surface-arriving curve, and
+/// at once where the system turned animations off. The way out keeps Flutter's
+/// own 200 ms. Flutter's `sheetAnimationStyle` is the documented hook for it.
+AnimationStyle _sheetMotion(BuildContext context) => DashMotion.reduced(context)
+    ? AnimationStyle.noAnimation
+    : const AnimationStyle(
+        duration: DashMotion.screen,
+        curve: DashMotion.enterCurve,
+      );
 
 /// A bottom sheet with a drag handle and its content kept above the system
 /// navigation bar.
@@ -25,6 +36,7 @@ Future<T?> dashSheet<T>(
   bool dismissible = true,
 }) => showModalBottomSheet<T>(
   context: context,
+  sheetAnimationStyle: _sheetMotion(context),
   isScrollControlled: scrollControlled,
   showDragHandle: dismissible,
   isDismissible: dismissible,
@@ -47,6 +59,7 @@ Future<T?> dashSurfaceSheet<T>(
   bool dismissible = true,
 }) => showModalBottomSheet<T>(
   context: context,
+  sheetAnimationStyle: _sheetMotion(context),
   isScrollControlled: true,
   backgroundColor: Colors.transparent,
   // The theme's sheet shape carries a border, and a transparent sheet still

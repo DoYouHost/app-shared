@@ -143,4 +143,84 @@ void main() {
     );
     expect((sheet.shape! as OutlinedBorder).side, BorderSide.none);
   });
+  group('how a sheet arrives', () {
+    Future<void> pumpHost(
+      WidgetTester tester,
+      Future<void> Function(BuildContext) open, {
+      bool reduced = false,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
+            child: child!,
+          ),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => open(context),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pump();
+    }
+
+    Future<void> sheet(BuildContext c) => dashSheet<void>(
+      c,
+      builder: (_) => SizedBox(key: contentKey, height: 240),
+    );
+    Future<void> surface(BuildContext c) => dashSurfaceSheet<void>(
+      c,
+      builder: (_) => SizedBox(key: contentKey, height: 240),
+    );
+
+    ModalRoute<void> route(WidgetTester tester) =>
+        ModalRoute.of(tester.element(find.byKey(contentKey)))!
+            as ModalRoute<void>;
+
+    for (final (name, open) in [
+      ('dashSheet', sheet),
+      ('dashSurfaceSheet', surface),
+    ]) {
+      testWidgets('$name takes the screen duration on the way in', (
+        tester,
+      ) async {
+        await pumpHost(tester, open);
+        expect(route(tester).transitionDuration, DashMotion.screen);
+        // Flutter's own 200 ms stays for the way out.
+        expect(route(tester).reverseTransitionDuration.inMilliseconds, 200);
+      });
+
+      testWidgets('$name is in place at once with animations off', (
+        tester,
+      ) async {
+        await pumpHost(tester, open, reduced: true);
+        expect(route(tester).transitionDuration, Duration.zero);
+        expect(route(tester).reverseTransitionDuration, Duration.zero);
+        await tester.pump();
+        final screenBottom = tester.getSize(find.byType(MaterialApp)).height;
+        expect(tester.getRect(find.byKey(contentKey)).bottom, screenBottom);
+      });
+    }
+
+    testWidgets(
+      'a sheet is still on its way halfway through and in place at the end',
+      (tester) async {
+        await pumpHost(tester, sheet);
+        await tester.pump(DashMotion.screen ~/ 2);
+        final screenBottom = tester.getSize(find.byType(MaterialApp)).height;
+        expect(
+          tester.getRect(find.byKey(contentKey)).bottom,
+          greaterThan(screenBottom),
+        );
+
+        await tester.pump(DashMotion.screen);
+        expect(tester.getRect(find.byKey(contentKey)).bottom, screenBottom);
+      },
+    );
+  });
 }
