@@ -283,4 +283,26 @@ void main() {
       reason: 'a glide, not a jump',
     );
   });
+
+  testWidgets('a range of no width neither throws nor divides by zero', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _app(
+        child: DashSlider(
+          value: 5,
+          min: 5,
+          max: 5,
+          divisions: 4,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    handle.dispose();
+  });
 }

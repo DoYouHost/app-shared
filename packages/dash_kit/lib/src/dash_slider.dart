@@ -13,8 +13,10 @@ import 'package:material_ui/material_ui.dart';
 /// is going to, never the ones it passes. A step by keyboard or by a reader's
 /// increase action inside those 450 ms counts from the thumb, not from the
 /// value: Flutter reports a step and a tap on the track the same way, so the two
-/// cannot be told apart to correct the step. Where the system turned animations
-/// off it jumps.
+/// cannot be told apart to correct the step. For the same reason the values a
+/// reader hears for a step up or down are the thumb's, carried over to the
+/// target, and a step that would leave the range is announced as the value
+/// itself. Where the system turned animations off it jumps.
 class DashSlider extends StatefulWidget {
   const DashSlider({
     super.key,
@@ -70,7 +72,9 @@ class _DashSliderState extends State<DashSlider> {
 
   String _said(double value) =>
       widget.semanticFormatterCallback?.call(value) ??
-      '${((value - widget.min) / (widget.max - widget.min) * 100).round()}%';
+      (widget.max <= widget.min
+          ? '0%'
+          : '${((value - widget.min) / (widget.max - widget.min) * 100).round()}%');
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +93,8 @@ class _DashSliderState extends State<DashSlider> {
         // and carried over to the value the slider is going to.
         double snap(double v) {
           final steps = widget.divisions;
-          if (steps == null) return v;
+          // A range of no width has no divisions to snap to.
+          if (steps == null || widget.max <= widget.min) return v;
           final unit = (widget.max - widget.min) / steps;
           return widget.min + ((v - widget.min) / unit).round() * unit;
         }
