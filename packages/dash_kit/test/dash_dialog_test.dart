@@ -105,6 +105,22 @@ void main() {
     expect(grown, closeTo(fade, 0.01));
   });
 
+  testWidgets('with the keyboard up the dialog grows around its own centre', (
+    tester,
+  ) async {
+    // The dialog sits in what the keyboard leaves free, so its centre is not
+    // the centre of the screen the scale would otherwise pivot on.
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 300 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetViewInsets);
+    await open(tester);
+    final first = tester.getCenter(find.byKey(boxKey)).dy;
+
+    await tester.pumpAndSettle();
+    expect(first, closeTo(tester.getCenter(find.byKey(boxKey)).dy, 0.5));
+  });
+
   testWidgets('with animations off it is at full size in the first frame', (
     tester,
   ) async {

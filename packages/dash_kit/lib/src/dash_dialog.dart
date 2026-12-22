@@ -46,6 +46,7 @@ class _GrowState extends State<_Grow> {
   Widget build(BuildContext context) {
     final route = ModalRoute.of(context)?.animation;
     if (route == null) return widget.child;
+    final insets = MediaQuery.viewInsetsOf(context);
     return AnimatedBuilder(
       animation: route,
       child: widget.child,
@@ -53,7 +54,16 @@ class _GrowState extends State<_Grow> {
         if (route.status != AnimationStatus.reverse) {
           _t = DashMotion.enterCurve.transform(route.value);
         }
-        return Transform.scale(scale: _from + (1 - _from) * _t, child: child);
+        return Transform.scale(
+          scale: _from + (1 - _from) * _t,
+          // The dialog is centred in what the keyboard leaves free, not on the
+          // screen, so the pivot moves with it or the card drifts as it grows.
+          origin: Offset(
+            (insets.left - insets.right) / 2,
+            (insets.top - insets.bottom) / 2,
+          ),
+          child: child,
+        );
       },
     );
   }
