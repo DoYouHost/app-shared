@@ -1,0 +1,188 @@
+import 'package:flutter/semantics.dart';
+import 'package:dash_kit/dash_kit.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// The slider the controls share: a new settled value glides, a finger on the
+/// thumb is followed at once, and none of it where animations are off.
+class _Host extends StatefulWidget {
+  const _Host({super.key, required this.initial, this.locked = false});
+
+  final double initial;
+  final bool locked;
+
+  @override
+  State<_Host> createState() => _HostState();
+}
+
+class _HostState extends State<_Host> {
+  late double value = widget.initial;
+  final dragged = <double>[];
+  final dropped = <double>[];
+
+  void set(double next) => setState(() => value = next);
+
+  @override
+  Widget build(BuildContext context) => DashSlider(
+    value: value,
+    max: 100,
+    divisions: 20,
+    onChanged: widget.locked ? null : dragged.add,
+    onChangeEnd: widget.locked ? null : dropped.add,
+  );
+}
+
+/// A Slider with divisions builds an overlay for its value indicator, so the
+/// tests run under an app.
+Widget _app({required Widget child, bool reduced = false}) => MaterialApp(
+  builder: (context, home) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
+    child: home!,
+  ),
+  home: Scaffold(
+    body: Center(child: SizedBox(width: 300, child: child)),
+  ),
+);
+
+/// What a screen reader gets for the slider: the value of the semantics node
+/// that can be increased.
+String _spoken(WidgetTester tester) =>
+    find.semantics.byAction(SemanticsAction.increase).evaluate().single.value;
+
+void main() {
+  final key = GlobalKey<_HostState>();
+
+  Future<void> pump(
+    WidgetTester tester, {
+    double initial = 20,
+    bool reduced = false,
+    bool locked = false,
+  }) => tester.pumpWidget(
+    _app(
+      reduced: reduced,
+      child: _Host(key: key, initial: initial, locked: locked),
+    ),
+  );
+
+  double shown(WidgetTester tester) =>
+      tester.widget<Slider>(find.byType(Slider)).value;
+
+  testWidgets('shows its first value as it is', (tester) async {
+    await pump(tester, initial: 60);
+    expect(shown(tester), 60);
+  });
+
+  testWidgets('glides to a new settled value and stops on it', (tester) async {
+    await pump(tester, initial: 20);
+
+    key.currentState!.set(80);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final mid = shown(tester);
+    expect(mid, greaterThan(20));
+    expect(mid, lessThan(80));
+
+    await tester.pumpAndSettle();
+    expect(shown(tester), 80);
+  });
+
+  testWidgets('follows a finger at once, with no glide behind it', (
+    tester,
+  ) async {
+    await pump(tester, initial: 20);
+    final box = tester.getRect(find.byType(Slider));
+
+    final gesture = await tester.startGesture(
+      Offset(box.left + 24 + (box.width - 48) * 0.2, box.center.dy),
+    );
+    await gesture.moveTo(
+      Offset(box.left + 24 + (box.width - 48) * 0.7, box.center.dy),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+
+    final host = key.currentState!;
+    expect(host.dragged, isNotEmpty);
+    // The slider stands where the finger put it, a frame later.
+    expect(shown(tester), closeTo(host.dragged.last, 0.001));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(host.dropped, hasLength(1));
+  });
+
+  testWidgets('stays where it was dropped when the caller agrees', (
+    tester,
+  ) async {
+    await pump(tester, initial: 20);
+    final box = tester.getRect(find.byType(Slider));
+    final gesture = await tester.startGesture(
+      Offset(box.left + 24 + (box.width - 48) * 0.2, box.center.dy),
+    );
+    await gesture.moveTo(
+      Offset(box.left + 24 + (box.width - 48) * 0.7, box.center.dy),
+    );
+    await tester.pump();
+    final host = key.currentState!;
+    final at = host.dragged.last;
+
+    await gesture.up();
+    host.set(at);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(shown(tester), closeTo(at, 0.001), reason: 'no trip back and forth');
+  });
+
+  testWidgets('jumps where animations are off', (tester) async {
+    await pump(tester, initial: 20, reduced: true);
+
+    key.currentState!.set(80);
+    await tester.pump();
+    await tester.pump();
+
+    expect(shown(tester), 80);
+  });
+
+  testWidgets('a locked slider is a reading that still glides', (tester) async {
+    await pump(tester, initial: 20, locked: true);
+    expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
+
+    key.currentState!.set(80);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(shown(tester), inExclusiveRange(20, 80));
+  });
+
+  testWidgets(
+    'tells a reader the value it is going to, not the ones it passes',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, initial: 20);
+
+      key.currentState!.set(80);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+
+      expect(_spoken(tester), '80%');
+      handle.dispose();
+    },
+  );
+
+  testWidgets('uses the caller\'s words for a value when it has some', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _app(
+        child: DashSlider(
+          value: 40,
+          max: 100,
+          onChanged: (_) {},
+          semanticFormatterCallback: (v) => '${v.round()} per cent',
+        ),
+      ),
+    );
+
+    expect(_spoken(tester), '40 per cent');
+    handle.dispose();
+  });
+}
