@@ -6,10 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 /// The slider the controls share: a new settled value glides, a finger on the
 /// thumb is followed at once, and none of it where animations are off.
 class _Host extends StatefulWidget {
-  const _Host({super.key, required this.initial, this.locked = false});
+  const _Host({
+    super.key,
+    required this.initial,
+    this.locked = false,
+    this.ceiling = 100,
+  });
 
   final double initial;
   final bool locked;
+
+  /// The most the owner accepts, as a mix that keeps a share for every part.
+  final double ceiling;
 
   @override
   State<_Host> createState() => _HostState();
@@ -17,18 +25,26 @@ class _Host extends StatefulWidget {
 
 class _HostState extends State<_Host> {
   late double value = widget.initial;
+  late bool locked = widget.locked;
   final dragged = <double>[];
   final dropped = <double>[];
 
   void set(double next) => setState(() => value = next);
+
+  void lock() => setState(() => locked = true);
 
   @override
   Widget build(BuildContext context) => DashSlider(
     value: value,
     max: 100,
     divisions: 20,
-    onChanged: widget.locked ? null : dragged.add,
-    onChangeEnd: widget.locked ? null : dropped.add,
+    onChanged: locked
+        ? null
+        : (v) {
+            dragged.add(v);
+            setState(() => value = v > widget.ceiling ? widget.ceiling : v);
+          },
+    onChangeEnd: locked ? null : dropped.add,
   );
 }
 
@@ -57,10 +73,16 @@ void main() {
     double initial = 20,
     bool reduced = false,
     bool locked = false,
+    double ceiling = 100,
   }) => tester.pumpWidget(
     _app(
       reduced: reduced,
-      child: _Host(key: key, initial: initial, locked: locked),
+      child: _Host(
+        key: key,
+        initial: initial,
+        locked: locked,
+        ceiling: ceiling,
+      ),
     ),
   );
 
@@ -201,6 +223,64 @@ void main() {
     expect(
       tester.widget<Slider>(find.byType(Slider)).activeColor,
       const Color(0xFF123456),
+    );
+  });
+
+  testWidgets('stays where the owner keeps it when it refuses the finger', (
+    tester,
+  ) async {
+    await pump(tester, initial: 20, ceiling: 60);
+    final box = tester.getRect(find.byType(Slider));
+
+    final gesture = await tester.startGesture(
+      Offset(box.left + 24 + (box.width - 48) * 0.2, box.center.dy),
+    );
+    await gesture.moveTo(
+      Offset(box.left + 24 + (box.width - 48) * 0.9, box.center.dy),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(
+      key.currentState!.dragged.last,
+      greaterThan(60),
+      reason: 'the finger',
+    );
+    expect(
+      shown(tester),
+      60,
+      reason: 'the thumb is the owner\'s, not the finger\'s',
+    );
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(shown(tester), 60);
+  });
+
+  testWidgets('glides again after it was locked under a finger', (
+    tester,
+  ) async {
+    await pump(tester, initial: 20);
+    final box = tester.getRect(find.byType(Slider));
+    final gesture = await tester.startGesture(
+      Offset(box.left + 24 + (box.width - 48) * 0.2, box.center.dy),
+    );
+    await gesture.moveBy(const Offset(10, 0));
+    await tester.pump();
+
+    // The owner locks the slider before the finger lifts: nobody hears it leave.
+    key.currentState!.lock();
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+
+    final from = shown(tester);
+    key.currentState!.set(90);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(
+      shown(tester),
+      inExclusiveRange(from, 90),
+      reason: 'a glide, not a jump',
     );
   });
 }

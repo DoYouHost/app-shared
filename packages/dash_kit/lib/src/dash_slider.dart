@@ -4,13 +4,17 @@ import 'package:material_ui/material_ui.dart';
 /// The app's slider: a Material [Slider] whose thumb and track glide to a new
 /// [value] instead of jumping, the way [DashProgressBar] does for a bar.
 ///
-/// [value] is the settled one, what the printer or the server says. While a
-/// finger is on the thumb the slider follows it at once (a glide would trail
-/// behind the finger) and [onChanged] reports where it is; the moment the finger
-/// leaves, the thumb is wherever the caller's [value] now says, and glides there
-/// only if that differs from where it was dropped. The first [value] is shown as
-/// it is. A screen reader is told the value the slider is going to, never the
-/// ones it passes. Where the system turned animations off it jumps.
+/// Like [Slider] it is controlled: [value] is what the thumb shows, so an owner
+/// that clamps or refuses what [onChanged] reports keeps the thumb where it
+/// says. What changes is how it gets there. Under a finger the thumb follows at
+/// once (a glide would trail behind it); any other new [value], a preset, a
+/// reset or the printer's own number, is glided to on [DashMotion.value]. The
+/// first [value] is shown as it is. A screen reader is told the value the slider
+/// is going to, never the ones it passes. A step by keyboard or by a reader's
+/// increase action inside those 450 ms counts from the thumb, not from the
+/// value: Flutter reports a step and a tap on the track the same way, so the two
+/// cannot be told apart to correct the step. Where the system turned animations
+/// off it jumps.
 class DashSlider extends StatefulWidget {
   const DashSlider({
     super.key,
@@ -27,8 +31,9 @@ class DashSlider extends StatefulWidget {
 
   final double value;
 
-  /// Called with the thumb's position while it is dragged, and for a tap on the
-  /// track. Null makes the slider a reading, as with [Slider].
+  /// Called with the thumb's position while it is dragged, for a tap on the
+  /// track and for a step by keyboard or by a reader. Null makes the slider a
+  /// reading, as with [Slider].
   final ValueChanged<double>? onChanged;
 
   /// Called once, with where the finger left the thumb.
@@ -42,8 +47,9 @@ class DashSlider extends StatefulWidget {
   /// The theme's slider colour when null.
   final Color? activeColor;
 
-  /// What a screen reader says for a value; it is only ever given the value the
-  /// slider is going to. The default is the percentage of the range.
+  /// What a screen reader says for a value; it is given the value the slider is
+  /// going to, and the ones a step up or down from it. The default is the
+  /// percentage of the range.
   final SemanticFormatterCallback? semanticFormatterCallback;
 
   @override
@@ -51,8 +57,16 @@ class DashSlider extends StatefulWidget {
 }
 
 class _DashSliderState extends State<DashSlider> {
-  /// Where the thumb is under a finger; null the rest of the time.
-  double? _drag;
+  /// A finger is on the thumb: the owner's value is followed, not glided to.
+  bool _dragging = false;
+
+  @override
+  void didUpdateWidget(DashSlider old) {
+    super.didUpdateWidget(old);
+    // A slider locked under a finger never hears the finger leave, and would
+    // stay "dragging" for good.
+    if (widget.onChanged == null) _dragging = false;
+  }
 
   String _said(double value) =>
       widget.semanticFormatterCallback?.call(value) ??
@@ -60,37 +74,48 @@ class _DashSliderState extends State<DashSlider> {
 
   @override
   Widget build(BuildContext context) {
-    final dragging = _drag != null;
-    final target = (_drag ?? widget.value).clamp(widget.min, widget.max);
-    final live = widget.onChanged != null;
+    final target = widget.value.clamp(widget.min, widget.max);
+    final callback = widget.onChanged;
     return TweenAnimationBuilder<double>(
       tween: Tween(end: target),
       // Under a finger the thumb is the finger's, not an animation's.
-      duration: dragging
+      duration: _dragging
           ? Duration.zero
           : DashMotion.of(context, DashMotion.value),
       curve: DashMotion.curve,
-      builder: (context, shown, _) => Slider(
-        value: shown,
-        min: widget.min,
-        max: widget.max,
-        divisions: widget.divisions,
-        label: widget.label,
-        activeColor: widget.activeColor,
-        semanticFormatterCallback: (_) => _said(target),
-        onChanged: live
-            ? (v) {
-                setState(() => _drag = v);
-                widget.onChanged?.call(v);
-              }
-            : null,
-        onChangeEnd: live
-            ? (v) {
-                setState(() => _drag = null);
-                widget.onChangeEnd?.call(v);
-              }
-            : null,
-      ),
+      builder: (context, shown, _) {
+        // While it glides the thumb is not where the value is. What a reader is
+        // told is worked out from the thumb (on its division, if it has them)
+        // and carried over to the value the slider is going to.
+        double snap(double v) {
+          final steps = widget.divisions;
+          if (steps == null) return v;
+          final unit = (widget.max - widget.min) / steps;
+          return widget.min + ((v - widget.min) / unit).round() * unit;
+        }
+
+        double said(double v) =>
+            (target + (v - snap(shown))).clamp(widget.min, widget.max);
+        return Slider(
+          value: shown,
+          min: widget.min,
+          max: widget.max,
+          divisions: widget.divisions,
+          label: widget.label,
+          activeColor: widget.activeColor,
+          semanticFormatterCallback: (v) => _said(said(v)),
+          onChangeStart: callback == null
+              ? null
+              : (_) => setState(() => _dragging = true),
+          onChanged: callback,
+          onChangeEnd: callback == null
+              ? null
+              : (v) {
+                  setState(() => _dragging = false);
+                  widget.onChangeEnd?.call(v);
+                },
+        );
+      },
     );
   }
 }
