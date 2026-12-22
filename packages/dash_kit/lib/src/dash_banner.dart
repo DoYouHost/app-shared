@@ -87,6 +87,7 @@ class DashBanner extends StatelessWidget {
             const SizedBox(width: DashSpace.md),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: t.bodyStrong),
@@ -117,9 +118,11 @@ class DashBanner extends StatelessWidget {
               ),
       ),
     );
-    final merged = MergeSemantics(child: box);
-    return announce
-        ? Semantics(container: true, liveRegion: true, child: merged)
-        : merged;
+    // Both flags sit inside the merge: MergeSemantics is a semantic boundary,
+    // so a live region outside it would be an empty node of its own. InkWell
+    // gives the tap but not the button role.
+    return MergeSemantics(
+      child: Semantics(button: onTap != null, liveRegion: announce, child: box),
+    );
   }
 }

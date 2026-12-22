@@ -1,4 +1,5 @@
 import 'package:dash_kit/dash_kit.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,11 +7,15 @@ import 'support.dart';
 
 const _scales = [1.0, 1.33, 2.0];
 
+/// The banner in a parent that gives it loose, bounded height — a `Scaffold`
+/// body — the way it is mounted on a screen. A parent that forces its height
+/// would hide a banner that stretches to fill it.
 Future<void> _pump(
   WidgetTester tester, {
   String title = 'Certificate problem',
   String? subtitle = 'The certificate is for another address',
   VoidCallback? onTap,
+  bool announce = false,
   double scale = 1,
 }) => tester.pumpWidget(
   MaterialApp(
@@ -22,18 +27,26 @@ Future<void> _pump(
       child: child!,
     ),
     home: Scaffold(
-      body: SizedBox(
-        width: 360,
-        child: DashBanner(
-          id: 'test.banner',
-          title: title,
-          subtitle: subtitle,
-          onTap: onTap,
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: 360,
+          child: DashBanner(
+            id: 'test.banner',
+            title: title,
+            subtitle: subtitle,
+            onTap: onTap,
+            announce: announce,
+          ),
         ),
       ),
     ),
   ),
 );
+
+/// The one merged semantics node that carries the banner's label.
+SemanticsNode _labelled(WidgetTester tester) =>
+    tester.getSemantics(find.bySemanticsLabel(RegExp('Certificate problem')));
 
 void main() {
   group('DashBanner', () {
@@ -64,12 +77,25 @@ void main() {
       expect(find.byType(InkWell), findsNothing);
     });
 
-    testWidgets('a banner with no subtitle is one line', (tester) async {
+    testWidgets('is as tall as its content, not as its parent', (tester) async {
+      await _pump(tester);
+      expect(tester.getSize(find.byType(DashBanner)).height, lessThan(100));
+    });
+
+    testWidgets('a banner with no subtitle is one line of text', (
+      tester,
+    ) async {
       await _pump(tester, subtitle: null, onTap: () {});
-      expect(find.text('Certificate problem'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DashBanner),
+          matching: find.byType(Text),
+        ),
+        findsOneWidget,
+      );
       expect(
         tester.getSize(find.byType(DashBanner)).height,
-        greaterThanOrEqualTo(kMinInteractiveDimension),
+        inInclusiveRange(kMinInteractiveDimension, 80),
       );
     });
 
@@ -109,14 +135,34 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('reads as one node holding both lines', (tester) async {
+    testWidgets('is one button node holding both lines', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, onTap: () {});
+      final node = _labelled(tester);
+      expect(node.getSemanticsData().label, contains('another address'));
+      expect(node.getSemanticsData().flagsCollection.isButton, isTrue);
+      expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      handle.dispose();
+    });
+
+    testWidgets('announce puts the live region on the node with the label', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, onTap: () {}, announce: true);
+      expect(
+        _labelled(tester).getSemanticsData().flagsCollection.isLiveRegion,
+        isTrue,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('without announce it is not a live region', (tester) async {
       final handle = tester.ensureSemantics();
       await _pump(tester, onTap: () {});
       expect(
-        find.bySemanticsLabel(
-          RegExp(r'Certificate problem[\s\S]*another address'),
-        ),
-        findsOneWidget,
+        _labelled(tester).getSemanticsData().flagsCollection.isLiveRegion,
+        isFalse,
       );
       handle.dispose();
     });
