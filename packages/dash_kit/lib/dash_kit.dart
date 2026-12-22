@@ -50,3 +50,4 @@ export 'src/state_views.dart';
 export 'src/system_insets.dart';
 export 'src/tappable_card.dart';
 export 'src/thumbnail_box.dart';
+export 'src/word_flow.dart';
