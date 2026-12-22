@@ -275,6 +275,8 @@ class RenderWordFlow extends RenderBox
     for (var c = lastChild; c != null; c = childBefore(c), i--) {
       if (_reveal(i) <= 0) continue;
       final data = c.parentData! as _FlowParentData;
+      // Only where it is painted: a line that is part-way is shorter than its word.
+      if (position.dy - data.offset.dy >= data.clipHeight) continue;
       final hit = result.addWithPaintOffset(
         offset: data.offset,
         position: position,

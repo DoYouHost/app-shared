@@ -203,6 +203,46 @@ void main() {
     expect(taps, [0]);
   });
 
+  testWidgets('a line that is part-way takes taps only where it is painted', (
+    tester,
+  ) async {
+    final taps = <int>[];
+    Widget tappable(int i, double width) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => taps.add(i),
+      child: SizedBox(width: width, height: height),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 100),
+            child: WordFlow(
+              spacing: spacing,
+              runSpacing: runSpacing,
+              reveals: const [
+                AlwaysStoppedAnimation(0.5),
+                AlwaysStoppedAnimation(1),
+              ],
+              children: [tappable(0, 60), tappable(1, 45)],
+            ),
+          ),
+        ),
+      ),
+    );
+    final origin = tester.getTopLeft(find.byType(WordFlow));
+
+    // The line is 10 dp tall: the word's lower half is not painted, and the
+    // second line starts at 12.
+    await tester.tapAt(origin + const Offset(10, 11));
+    expect(taps, isEmpty, reason: 'in the gap between the lines');
+
+    await tester.tapAt(origin + const Offset(10, 5));
+    expect(taps, [0]);
+  });
+
   testWidgets('a word that is not there is not painted', (tester) async {
     final painted = <int>[];
     Widget painter(int i) => CustomPaint(
