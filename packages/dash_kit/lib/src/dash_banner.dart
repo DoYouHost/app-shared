@@ -83,7 +83,7 @@ class DashBanner extends StatelessWidget {
       ),
     };
     final body = Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         DashSpace.md,
         DashSpace.sm,
         trailing == null ? DashSpace.sm : DashSpace.xs,
@@ -134,9 +134,9 @@ class DashBanner extends StatelessWidget {
               // the middle of the card would clip the ripple there.
               borderRadius: trailing == null
                   ? BorderRadius.circular(DashRadius.lg)
-                  : const BorderRadius.horizontal(
-                      left: Radius.circular(DashRadius.lg),
-                    ),
+                  : const BorderRadiusDirectional.horizontal(
+                      start: Radius.circular(DashRadius.lg),
+                    ).resolve(Directionality.of(context)),
               onTap: onTap,
               child: body,
             ),
@@ -161,7 +161,9 @@ class DashBanner extends StatelessWidget {
                 children: [
                   Expanded(child: content),
                   Padding(
-                    padding: const EdgeInsets.only(right: DashSpace.xs),
+                    padding: const EdgeInsetsDirectional.only(
+                      end: DashSpace.xs,
+                    ),
                     child: trailing,
                   ),
                 ],

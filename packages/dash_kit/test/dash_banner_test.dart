@@ -19,6 +19,7 @@ Future<void> _pump(
   String? actionLabel,
   Widget? trailing,
   double scale = 1,
+  TextDirection direction = TextDirection.ltr,
 }) => tester.pumpWidget(
   MaterialApp(
     theme: testTheme,
@@ -26,7 +27,7 @@ Future<void> _pump(
       data: MediaQuery.of(
         context,
       ).copyWith(textScaler: TextScaler.linear(scale)),
-      child: child!,
+      child: Directionality(textDirection: direction, child: child!),
     ),
     home: Scaffold(
       body: Align(
@@ -287,6 +288,10 @@ void main() {
       final quiet = inkOf(tester);
 
       expect(quiet, isNot(live));
+      expect(
+        quiet,
+        DashTokens.of(tester.element(find.text('Sign in'))).textTertiary,
+      );
     });
 
     testWidgets('the trailing control is its own semantics node', (
@@ -333,6 +338,62 @@ void main() {
       // The margin right of the control is not the row either.
       await tester.tapAt(Offset(close.right + 2, close.center.dy));
       expect(opened, 0);
+    });
+
+    group('ripple shape', () {
+      InkWell rowInk(WidgetTester tester) =>
+          tester.widget<InkWell>(find.byType(InkWell).first);
+      const radius = Radius.circular(DashRadius.lg);
+      final close = IconButton(icon: const Icon(Icons.close), onPressed: () {});
+
+      testWidgets('is rounded all round when the row stands alone', (
+        tester,
+      ) async {
+        await _pump(tester, onTap: () {});
+        expect(
+          rowInk(tester).borderRadius,
+          BorderRadius.circular(DashRadius.lg),
+        );
+      });
+
+      testWidgets('is square beside the trailing control, left to right', (
+        tester,
+      ) async {
+        await _pump(tester, onTap: () {}, trailing: close);
+        expect(
+          rowInk(tester).borderRadius,
+          const BorderRadius.horizontal(left: radius),
+        );
+      });
+
+      testWidgets('is square beside the trailing control, right to left', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          onTap: () {},
+          trailing: close,
+          direction: TextDirection.rtl,
+        );
+        expect(
+          rowInk(tester).borderRadius,
+          const BorderRadius.horizontal(right: radius),
+        );
+        // The control sits on the left, the row to its right.
+        expect(
+          tester.getRect(find.byType(IconButton)).right,
+          lessThanOrEqualTo(tester.getRect(find.byType(InkWell).first).left),
+        );
+      });
+    });
+
+    testWidgets('a quiet action label meets the contrast guideline', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, actionLabel: 'Sign in');
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
     });
   });
 }
