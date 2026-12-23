@@ -17,6 +17,12 @@ enum DashBannerTone { error, warning, info }
 /// at 200 % text instead of competing with a button for it. Without one it is a
 /// plain statement.
 ///
+/// [actionLabel] names what the tap does, in the accent ink under the text: for a
+/// tap whose verb is not obvious from the title ("Sign in", "Restart").
+/// [trailing] is a control of its own at the end (a dismiss button): outside the
+/// row's target and outside its merged semantics, so it stays a button of its own
+/// and a tap on it never reaches [onTap].
+///
 /// [announce] reads the banner out when it appears: for the answer to the tap
 /// just made, as [InlineNote] does.
 class DashBanner extends StatelessWidget {
@@ -25,6 +31,8 @@ class DashBanner extends StatelessWidget {
     required this.id,
     required this.title,
     this.subtitle,
+    this.actionLabel,
+    this.trailing,
     this.icon,
     this.tone = DashBannerTone.error,
     this.onTap,
@@ -35,6 +43,11 @@ class DashBanner extends StatelessWidget {
   final String id;
   final String title;
   final String? subtitle;
+  final String? actionLabel;
+
+  /// A control at the end of the row, a 48 dp one (an `IconButton`): not part of
+  /// the target [onTap] opens.
+  final Widget? trailing;
 
   /// Replaces the tone's own glyph.
   final IconData? icon;
@@ -67,10 +80,10 @@ class DashBanner extends StatelessWidget {
       ),
     };
     final body = Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         DashSpace.md,
         DashSpace.sm,
-        DashSpace.sm,
+        trailing == null ? DashSpace.sm : DashSpace.xs,
         DashSpace.sm,
       ),
       child: ConstrainedBox(
@@ -93,6 +106,11 @@ class DashBanner extends StatelessWidget {
                   Text(title, style: t.bodyStrong),
                   if (subtitle case final subtitle?)
                     Text(subtitle, style: t.bodySoft),
+                  if (actionLabel case final action?)
+                    Text(
+                      action,
+                      style: t.bodyStrong.copyWith(color: t.accentInk),
+                    ),
                 ],
               ),
             ),
@@ -102,27 +120,42 @@ class DashBanner extends StatelessWidget {
         ),
       ),
     );
-    final box = Material(
+    final target = onTap == null
+        ? body
+        : logTag(
+            id,
+            InkWell(
+              borderRadius: BorderRadius.circular(DashRadius.lg),
+              onTap: onTap,
+              child: body,
+            ),
+          );
+    // Both flags sit inside the merge: MergeSemantics is a semantic boundary,
+    // so a live region outside it would be an empty node of its own. InkWell
+    // gives the tap but not the button role. [trailing] stays outside it.
+    final content = MergeSemantics(
+      child: Semantics(
+        button: onTap != null,
+        liveRegion: announce,
+        child: target,
+      ),
+    );
+    return Material(
       type: MaterialType.transparency,
       child: Ink(
         decoration: t.subCardBox(DashRadius.lg),
-        child: onTap == null
-            ? body
-            : logTag(
-                id,
-                InkWell(
-                  borderRadius: BorderRadius.circular(DashRadius.lg),
-                  onTap: onTap,
-                  child: body,
-                ),
+        child: trailing == null
+            ? content
+            : Row(
+                children: [
+                  Expanded(child: content),
+                  Padding(
+                    padding: const EdgeInsets.only(right: DashSpace.xs),
+                    child: trailing,
+                  ),
+                ],
               ),
       ),
-    );
-    // Both flags sit inside the merge: MergeSemantics is a semantic boundary,
-    // so a live region outside it would be an empty node of its own. InkWell
-    // gives the tap but not the button role.
-    return MergeSemantics(
-      child: Semantics(button: onTap != null, liveRegion: announce, child: box),
     );
   }
 }

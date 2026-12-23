@@ -16,6 +16,8 @@ Future<void> _pump(
   String? subtitle = 'The certificate is for another address',
   VoidCallback? onTap,
   bool announce = false,
+  String? actionLabel,
+  Widget? trailing,
   double scale = 1,
 }) => tester.pumpWidget(
   MaterialApp(
@@ -37,6 +39,8 @@ Future<void> _pump(
             subtitle: subtitle,
             onTap: onTap,
             announce: announce,
+            actionLabel: actionLabel,
+            trailing: trailing,
           ),
         ),
       ),
@@ -165,6 +169,99 @@ void main() {
         isFalse,
       );
       handle.dispose();
+    });
+
+    testWidgets('the action label is read with the title and shown under it', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, actionLabel: 'Sign in', onTap: () {});
+      expect(find.text('Sign in'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'Certificate problem[\s\S]*Sign in')),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    group('trailing', () {
+      var closed = 0;
+      var opened = 0;
+      Widget close() => IconButton(
+        key: const Key('close'),
+        icon: const Icon(Icons.close),
+        tooltip: 'Dismiss',
+        onPressed: () => closed++,
+      );
+
+      setUp(() {
+        closed = 0;
+        opened = 0;
+      });
+
+      testWidgets('is its own target: a tap on it does not open the banner', (
+        tester,
+      ) async {
+        await _pump(tester, onTap: () => opened++, trailing: close());
+        await tester.tap(find.byKey(const Key('close')));
+        expect(closed, 1);
+        expect(opened, 0);
+      });
+
+      testWidgets('a tap on the text opens it and does not dismiss', (
+        tester,
+      ) async {
+        await _pump(tester, onTap: () => opened++, trailing: close());
+        await tester.tap(find.text('Certificate problem'));
+        expect(opened, 1);
+        expect(closed, 0);
+      });
+
+      testWidgets('stays a button of its own, outside the merged label', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await _pump(tester, onTap: () {}, trailing: close());
+        expect(find.byTooltip('Dismiss'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel(RegExp(r'Certificate problem[\s\S]*Dismiss')),
+          findsNothing,
+        );
+        handle.dispose();
+      });
+
+      testWidgets('a banner that is a statement can still be dismissed', (
+        tester,
+      ) async {
+        await _pump(tester, trailing: close());
+        await tester.tap(find.byKey(const Key('close')));
+        expect(closed, 1);
+        expect(find.byIcon(Icons.chevron_right), findsNothing);
+      });
+
+      for (final scale in _scales) {
+        testWidgets('fits a long line beside it at ${scale}x text', (
+          tester,
+        ) async {
+          // A screen scrolls, so the height is not what this checks.
+          tester.view.physicalSize = const Size(1080, 6000);
+          addTearDown(tester.view.resetPhysicalSize);
+          await _pump(
+            tester,
+            title: 'Some recent prints archived without their thumbnails',
+            subtitle: 'The slicer did not leave the file on the printer card',
+            actionLabel: 'See install step 4',
+            onTap: () {},
+            trailing: close(),
+            scale: scale,
+          );
+          expect(tester.takeException(), isNull);
+          expect(
+            tester.getRect(find.byKey(const Key('close'))).right,
+            lessThanOrEqualTo(tester.getRect(find.byType(DashBanner)).right),
+          );
+        });
+      }
     });
   });
 }
