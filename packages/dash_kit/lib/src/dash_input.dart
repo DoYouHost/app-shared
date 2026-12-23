@@ -63,7 +63,8 @@ InputDecorationTheme dashInputTheme(DashTokens t) {
 /// in a route of its own and a tag on the field does not reach it. [filterable]
 /// makes it a combo the user may type into, which is also what makes it take focus.
 /// [searchText] is what typing matches against, for a row found by more than the
-/// label the field shows once it is picked.
+/// label the field shows once it is picked. [leadingIcon] stands before the picked
+/// value; a null [maxLines] lets a long value wrap instead of being cut.
 Widget dashCombo<T>(
   BuildContext context, {
   required String id,
@@ -81,6 +82,8 @@ Widget dashCombo<T>(
   TextStyle? textStyle,
   InputDecorationTheme? decorationTheme,
   ValueChanged<T?>? onSelected,
+  Widget? leadingIcon,
+  int? maxLines = 1,
 }) {
   final theme = decorationTheme ?? dashInputTheme(DashTokens.of(context));
   bool matches(DropdownMenuEntry<T> entry, String typed) =>
@@ -96,6 +99,8 @@ Widget dashCombo<T>(
     errorText: errorText,
     expandedInsets: EdgeInsets.zero,
     menuHeight: menuHeight,
+    leadingIcon: leadingIcon,
+    maxLines: maxLines,
     enableFilter: filterable,
     filterCallback: search
         ? (entries, typed) => [
