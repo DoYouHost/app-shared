@@ -107,4 +107,29 @@ void main() {
       tester.getCenter(find.text('Two')).dy,
     );
   });
+
+  testWidgets(
+    'keeps its own height where the parent offers more, word centred',
+    (tester) async {
+      await pumpPhone(
+        tester,
+        Scaffold(
+          body: DashSegToggle<int>(
+            id: 'test.seg',
+            selected: 1,
+            segments: const [
+              (value: 1, label: 'One', icon: null),
+              (value: 2, label: 'Two', icon: Icons.star),
+            ],
+            onChanged: (_) {},
+          ),
+        ),
+      );
+
+      final pill = tester.getRect(byLogId('test.seg').first);
+      expect(pill.height, 48);
+      expect(tester.getCenter(find.text('One')).dy, pill.center.dy);
+      expect(tester.getCenter(find.text('One')).dx, pill.center.dx);
+    },
+  );
 }

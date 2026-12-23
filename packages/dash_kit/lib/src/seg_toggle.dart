@@ -96,8 +96,8 @@ class DashSegToggle<T> extends StatelessWidget {
         borderRadius: BorderRadius.circular(DashRadius.md),
         onTap: () => onChanged(seg.value),
         child: Container(
+          // No `alignment`: it would fill whatever height the parent offers.
           constraints: const BoxConstraints(minHeight: DashSize.d48),
-          alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(
             horizontal: DashSpace.sm,
             vertical: DashSpace.xs,
