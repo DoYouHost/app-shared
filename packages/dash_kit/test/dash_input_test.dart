@@ -515,4 +515,38 @@ void main() {
     }
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   });
+
+  testWidgets('a combo with a search text finds a row by more than its label', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: testTheme,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: dashCombo<int>(
+              context,
+              id: 'probe',
+              filterable: true,
+              searchText: (v) => v == 1 ? 'Alpha 10.0.0.1' : 'Beta 10.0.0.2',
+              entries: const [
+                DropdownMenuEntry(value: 1, label: 'Alpha'),
+                DropdownMenuEntry(value: 2, label: 'Beta'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TextField));
+    await _settle(tester);
+    await tester.enterText(find.byType(TextField), '0.0.2');
+    await _settle(tester);
+
+    expect(find.widgetWithText(MenuItemButton, 'Beta').hitTestable(), findsOne);
+    expect(
+      find.widgetWithText(MenuItemButton, 'Alpha').hitTestable(),
+      findsNothing,
+    );
+  });
 }

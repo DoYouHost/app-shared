@@ -62,6 +62,8 @@ InputDecorationTheme dashInputTheme(DashTokens t) {
 /// overlay is the old Material look. Rows carry their own ids, since the menu opens
 /// in a route of its own and a tag on the field does not reach it. [filterable]
 /// makes it a combo the user may type into, which is also what makes it take focus.
+/// [searchText] is what typing matches against, for a row found by more than the
+/// label the field shows once it is picked.
 Widget dashCombo<T>(
   BuildContext context, {
   required String id,
@@ -74,12 +76,16 @@ Widget dashCombo<T>(
   TextEditingController? controller,
   bool enabled = true,
   bool filterable = false,
+  String Function(T value)? searchText,
   double menuHeight = 320,
   TextStyle? textStyle,
   InputDecorationTheme? decorationTheme,
   ValueChanged<T?>? onSelected,
 }) {
   final theme = decorationTheme ?? dashInputTheme(DashTokens.of(context));
+  bool matches(DropdownMenuEntry<T> entry, String typed) =>
+      searchText!(entry.value).toLowerCase().contains(typed.toLowerCase());
+  final search = filterable && searchText != null;
   return DropdownMenu<T>(
     key: fieldKey,
     controller: controller,
@@ -91,6 +97,20 @@ Widget dashCombo<T>(
     expandedInsets: EdgeInsets.zero,
     menuHeight: menuHeight,
     enableFilter: filterable,
+    filterCallback: search
+        ? (entries, typed) => [
+            for (final e in entries)
+              if (matches(e, typed)) e,
+          ]
+        : null,
+    searchCallback: search
+        ? (entries, typed) {
+            final at = typed.isEmpty
+                ? -1
+                : entries.indexWhere((e) => matches(e, typed));
+            return at < 0 ? null : at;
+          }
+        : null,
     requestFocusOnTap: filterable,
     textStyle: textStyle,
     // A filterable field is a text field, so its arrow is a button of its own for a
