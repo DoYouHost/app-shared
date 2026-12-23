@@ -13,12 +13,15 @@ enum DashBannerTone { error, warning, info }
 ///
 /// A tinted tile with a glyph, a bold [title] and an optional quieter
 /// [subtitle]. With an [onTap] the whole row is the target (at least 48 dp tall)
-/// and ends in a chevron; there is no button, so a long line has the full width
-/// at 200 % text instead of competing with a button for it. Without one it is a
-/// plain statement.
+/// and ends in a chevron; there is no button in the row, so a long line has the
+/// full width at 200 % text instead of competing with one for it (a [trailing]
+/// control takes its own width, and that is the caller's choice). Without an
+/// [onTap] it is a plain statement.
 ///
 /// [actionLabel] names what the tap does, in the accent ink under the text: for a
-/// tap whose verb is not obvious from the title ("Sign in", "Restart").
+/// tap whose verb is not obvious from the title ("Sign in", "Restart"). With no
+/// [onTap] (the action is under way, or not offered yet) it is drawn in the
+/// quiet ink, as a disabled button would be.
 /// [trailing] is a control of its own at the end (a dismiss button): outside the
 /// row's target and outside its merged semantics, so it stays a button of its own
 /// and a tap on it never reaches [onTap].
@@ -109,7 +112,9 @@ class DashBanner extends StatelessWidget {
                   if (actionLabel case final action?)
                     Text(
                       action,
-                      style: t.bodyStrong.copyWith(color: t.accentInk),
+                      style: t.bodyStrong.copyWith(
+                        color: onTap == null ? t.textTertiary : t.accentInk,
+                      ),
                     ),
                 ],
               ),
@@ -125,7 +130,13 @@ class DashBanner extends StatelessWidget {
         : logTag(
             id,
             InkWell(
-              borderRadius: BorderRadius.circular(DashRadius.lg),
+              // Square on the side that meets [trailing]: a rounded seam in
+              // the middle of the card would clip the ripple there.
+              borderRadius: trailing == null
+                  ? BorderRadius.circular(DashRadius.lg)
+                  : const BorderRadius.horizontal(
+                      left: Radius.circular(DashRadius.lg),
+                    ),
               onTap: onTap,
               child: body,
             ),

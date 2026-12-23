@@ -178,6 +178,17 @@ void main() {
       await _pump(tester, actionLabel: 'Sign in', onTap: () {});
       expect(find.text('Sign in'), findsOneWidget);
       expect(
+        tester.getTopLeft(find.text('Sign in')).dy,
+        greaterThanOrEqualTo(
+          tester
+              .getBottomLeft(
+                find.text('The certificate is for another address'),
+              )
+              .dy,
+        ),
+        reason: 'under the subtitle',
+      );
+      expect(
         find.bySemanticsLabel(RegExp(r'Certificate problem[\s\S]*Sign in')),
         findsOneWidget,
       );
@@ -262,6 +273,66 @@ void main() {
           );
         });
       }
+    });
+
+    testWidgets('an action label with no tap is drawn quiet, as if disabled', (
+      tester,
+    ) async {
+      Color inkOf(WidgetTester tester) =>
+          tester.widget<Text>(find.text('Sign in')).style!.color!;
+
+      await _pump(tester, actionLabel: 'Sign in', onTap: () {});
+      final live = inkOf(tester);
+      await _pump(tester, actionLabel: 'Sign in');
+      final quiet = inkOf(tester);
+
+      expect(quiet, isNot(live));
+    });
+
+    testWidgets('the trailing control is its own semantics node', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        onTap: () {},
+        trailing: IconButton(
+          key: const Key('close'),
+          icon: const Icon(Icons.close),
+          tooltip: 'Dismiss',
+          onPressed: () {},
+        ),
+      );
+      final banner = _labelled(tester);
+      final close = tester.getSemantics(find.byKey(const Key('close')));
+      expect(close.id, isNot(banner.id));
+      expect(close.getSemanticsData().flagsCollection.isButton, isTrue);
+      expect(close.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(banner.getSemanticsData().label, isNot(contains('Dismiss')));
+      handle.dispose();
+    });
+
+    testWidgets('the row target ends where the trailing control begins', (
+      tester,
+    ) async {
+      var opened = 0;
+      await _pump(
+        tester,
+        onTap: () => opened++,
+        trailing: IconButton(
+          key: const Key('close'),
+          icon: const Icon(Icons.close),
+          onPressed: () {},
+        ),
+      );
+      final close = tester.getRect(find.byKey(const Key('close')));
+      expect(
+        tester.getRect(find.byType(InkWell).first).right,
+        lessThanOrEqualTo(close.left),
+      );
+      // The margin right of the control is not the row either.
+      await tester.tapAt(Offset(close.right + 2, close.center.dy));
+      expect(opened, 0);
     });
   });
 }
