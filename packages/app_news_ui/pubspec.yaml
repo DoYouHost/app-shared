@@ -19,12 +19,12 @@ dependencies:
   app_diagnostics:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.25
+      ref: v0.17.26
       path: packages/app_diagnostics
   app_news_core:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.25
+      ref: v0.17.26
       path: packages/app_news_core
   # The cards, the app bar and the error view are the applications' own, so a
   # news entry sits in the inbox looking like the entries around it. It
@@ -32,7 +32,7 @@ dependencies:
   dash_kit:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.25
+      ref: v0.17.26
       path: packages/dash_kit
   dio: ^5.7.0
   # A real HTML parser: a post is cleaned by what it is allowed to contain, never
