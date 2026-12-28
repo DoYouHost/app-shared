@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 
 /// What went wrong with a request, in the terms both applications build their
@@ -40,7 +42,19 @@ enum DioFailure {
 
 /// Classifies [e]. Every [DioExceptionType] is named, so a type a later Dio adds
 /// fails to compile here instead of landing in a default.
-DioFailure classifyDioException(DioException e) => switch (e.type) {
+DioFailure classifyDioException(DioException e) {
+  // Dio leaves a `HandshakeException` as `unknown` (it names a bad certificate
+  // only for its own `validateCertificate`). Other handshake failures, such as
+  // plain http on an https port, stay `unknown`.
+  final error = e.error;
+  if (error is HandshakeException &&
+      (error.osError?.message.contains('CERTIFICATE_VERIFY_FAILED') ?? false)) {
+    return DioFailure.badCertificate;
+  }
+  return _byType(e);
+}
+
+DioFailure _byType(DioException e) => switch (e.type) {
   DioExceptionType.connectionTimeout ||
   DioExceptionType.sendTimeout ||
   DioExceptionType.receiveTimeout ||

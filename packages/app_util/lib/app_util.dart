@@ -9,6 +9,7 @@ library;
 
 export 'src/backoff.dart';
 export 'src/currency.dart';
+export 'src/custom_ca.dart';
 export 'src/demo_http_adapter.dart';
 export 'src/dio_failure.dart';
 export 'src/format_bytes.dart';
