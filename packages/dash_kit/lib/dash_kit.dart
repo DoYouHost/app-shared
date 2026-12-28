@@ -35,6 +35,7 @@ export 'src/dashed_line.dart';
 export 'src/date_picker.dart';
 export 'src/filter_controls.dart';
 export 'src/inline_note.dart';
+export 'src/installed_row.dart';
 export 'src/max_content_width.dart';
 export 'src/picker_tile.dart';
 export 'src/progress.dart';
