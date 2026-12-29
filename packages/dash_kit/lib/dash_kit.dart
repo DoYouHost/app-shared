@@ -37,6 +37,7 @@ export 'src/filter_controls.dart';
 export 'src/inline_note.dart';
 export 'src/installed_row.dart';
 export 'src/max_content_width.dart';
+export 'src/own_route.dart';
 export 'src/picker_tile.dart';
 export 'src/progress.dart';
 export 'src/prompt_name_dialog.dart';

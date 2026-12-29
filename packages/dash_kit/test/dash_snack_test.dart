@@ -27,6 +27,15 @@ void main() {
     expect(find.widgetWithText(SnackBar, 'saved'), findsOneWidget);
   });
 
+  testWidgets('says nothing once the application is gone', (tester) async {
+    await pumpHost(tester);
+    await tester.pumpWidget(const SizedBox());
+
+    messenger.snack('saved', clearQueue: true);
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a second snack waits its turn by default', (tester) async {
     await pumpHost(tester);
 

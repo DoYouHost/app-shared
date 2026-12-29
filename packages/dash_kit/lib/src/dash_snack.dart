@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// On the messenger rather than a context: a snack usually follows an `await`,
 /// by which time the context may be gone, so the messenger is captured before
-/// the request goes out.
+/// the request goes out. The whole application can be gone by then too, and with
+/// it the messenger: nothing is said, and nothing throws.
 extension DashSnack on ScaffoldMessengerState {
   void snack(
     String message, {
@@ -23,6 +24,7 @@ extension DashSnack on ScaffoldMessengerState {
     /// it fade while the action stays tappable.
     bool? persist,
   }) {
+    if (!mounted) return;
     if (clearQueue) {
       clearSnackBars();
     } else if (replaceCurrent) {
