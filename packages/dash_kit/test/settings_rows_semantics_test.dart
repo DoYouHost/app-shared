@@ -200,8 +200,8 @@ void main() {
           rows: [
             SettingsSlider(
               tag: 'settings.slider',
-              label: 'Chamber wait limit: 15min',
-              bubble: '15min',
+              label: (v) => 'Chamber wait limit: ${v ~/ 60}min',
+              bubble: (v) => '${v ~/ 60}min',
               value: 900,
               min: 60,
               max: 3600,
@@ -220,6 +220,9 @@ void main() {
     final slider = nodes(tester).where((n) => n.value.isNotEmpty).single;
     expect(slider.value, 'Chamber wait limit: 15min');
     expect(slider.label, '15min', reason: 'the value indicator, not raw 900');
+    // What a reader says on a swipe, before the row is rebuilt.
+    expect(slider.increasedValue, 'Chamber wait limit: 16min');
+    expect(slider.decreasedValue, 'Chamber wait limit: 14min');
 
     handle.dispose();
   });

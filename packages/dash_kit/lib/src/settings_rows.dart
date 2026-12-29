@@ -180,12 +180,14 @@ class SettingsSlider extends StatelessWidget {
   /// Name this slider taps under in a diagnostic log.
   final String tag;
 
-  final String label;
+  /// The row's words for a value. A function, not the words of [value]: a screen
+  /// reader announces the next value before the row is rebuilt with it.
+  final String Function(int value) label;
 
   /// What the value indicator over the thumb reads while dragging. Defaults to
   /// the bare number, which is only right when the number is the unit: a
   /// duration slider showed `900` over a row that said `15min`.
-  final String? bubble;
+  final String Function(int value)? bubble;
 
   /// What the number actually changes. Null only where the label alone is the
   /// whole story.
@@ -221,7 +223,7 @@ class SettingsSlider extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: t.titleSm),
+            Text(label(value), style: t.titleSm),
             if (subtitle case final text?) ...[
               const SizedBox(height: DashSpace.xs),
               Text(text, style: t.label),
@@ -256,10 +258,10 @@ class SettingsSlider extends StatelessWidget {
                 min: min.toDouble(),
                 max: max.toDouble(),
                 divisions: (max - min) ~/ step,
-                label: bubble ?? '$value',
+                label: bubble?.call(value) ?? '$value',
                 // The row's own words, so a screen reader says what is being
                 // set and not just a number floating on its own.
-                semanticFormatterCallback: (_) => label,
+                semanticFormatterCallback: (v) => label(_snap(v)),
                 onChanged: enabled ? (v) => onChanged(_snap(v)) : null,
                 onChangeEnd: enabled && end != null
                     ? (v) => end(_snap(v))
