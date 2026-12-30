@@ -10,15 +10,14 @@ bool isCloudflareSignIn(Uri uri) =>
     uri.host.toLowerCase().endsWith('.cloudflareaccess.com');
 
 /// Told when the gateway stops accepting the credential the app presented: a
-/// browser session that ended or was revoked, or a service token that expired or
-/// was. A static hook, like the `HttpOverrides` the credential rides on: the probe
+/// browser session that ended or was revoked, or a fixed credential that was. A static hook, like the `HttpOverrides` the credential rides on: the probe
 /// sits in a Dio that is built in every isolate, and each isolate that can tell
 /// the user sets its own listener.
 class GatewaySessionSignal {
   const GatewaySessionSignal._();
 
-  /// Called with the host and whether it was a service token, from whichever
-  /// request noticed. More than once for the same ending: the listener decides
+  /// Called with the host and whether it was a fixed credential ([token]) and
+  /// not a browser session, from whichever request noticed. More than once for the same ending: the listener decides
   /// what to do about a repeat.
   static void Function(String host, bool token)? listener;
 
@@ -41,7 +40,11 @@ class GatewayRefusal {
     required this.host,
     required this.httpsPort,
     required this.request,
+    this.cloudflare = false,
   });
+
+  /// Whether it is known to be Cloudflare Access, by its sign-in address.
+  final bool cloudflare;
 
   /// Whether the request carried a credential, so it was refused rather than
   /// missing.
@@ -159,10 +162,15 @@ class GatewayProbe extends Interceptor {
       if (sent != null && sent == check.presented()) {
         GatewaySessionSignal.ended(
           cloudflare.host.toLowerCase(),
-          token: sent is ServiceToken,
+          token: sent.isFixed,
         );
       }
-      return _refusal(options, cloudflare, rejected: sent != null);
+      return _refusal(
+        options,
+        cloudflare,
+        rejected: sent != null,
+        cloudflare: true,
+      );
     }
 
     final status = response.statusCode ?? 0;
@@ -223,11 +231,13 @@ class GatewayProbe extends Interceptor {
     RequestOptions options,
     Uri hop, {
     required bool rejected,
+    bool cloudflare = false,
   }) => DioException(
     requestOptions: options,
     error: errorFor(
       GatewayRefusal(
         rejected: rejected,
+        cloudflare: cloudflare,
         host: hop.host.toLowerCase(),
         httpsPort: hop.isScheme('https') ? hop.port : 443,
         request: options,

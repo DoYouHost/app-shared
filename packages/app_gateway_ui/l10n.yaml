@@ -1,0 +1,6 @@
+arb-dir: lib/l10n
+template-arb-file: gateway_en.arb
+output-dir: lib/l10n
+output-localization-file: gateway_localizations.dart
+output-class: GatewayLocalizations
+nullable-getter: false

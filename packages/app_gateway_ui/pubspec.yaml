@@ -1,0 +1,45 @@
+name: app_gateway_ui
+description: >-
+  The screens of app_gateway: the sheet a person types a gateway's fixed
+  credential into, in nine languages.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Siblings by git ref, at the refs the applications pin, for the reason
+  # `app_diagnostics` gives: an application naming one by git and getting it
+  # here by path would hand pub two sources for one package.
+  # `pubspec_overrides.yaml` points them at the checkout for this repo's tests.
+  app_diagnostics:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.35
+      path: packages/app_diagnostics
+  app_gateway:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.35
+      path: packages/app_gateway
+  # Re-exports `dash_ui`, which is not named separately.
+  dash_kit:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.35
+      path: packages/dash_kit
+  intl: ^0.20.2
+  material_ui: ^1.8.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true

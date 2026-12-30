@@ -402,6 +402,27 @@ void main() {
       },
     );
 
+    test('each cookie of a session replaces its own name only', () async {
+      present(
+        BrowserSession.fromHeader(host: '127.0.0.1', header: 'a=1; b=2; b=3'),
+      );
+      final request = await open('GET', '/x');
+      request.headers.set('Cookie', 'a=old; ab=keep; b=old; 2fa_challenge=x');
+      await (await request.close()).drain<void>();
+      expect(
+        last('https')['cookie'],
+        'ab=keep; 2fa_challenge=x; a=1; b=2; b=3',
+      );
+    });
+
+    test('a name with a space before "=" is the same name', () async {
+      present(BrowserSession.fromHeader(host: '127.0.0.1', header: 'a=1; b=2'));
+      final request = await open('GET', '/x');
+      request.headers.set('Cookie', 'a =old; c=3');
+      await (await request.close()).drain<void>();
+      expect(last('https')['cookie'], 'c=3; a=1; b=2');
+    });
+
     test('the cookie jar is folded in with "; ", not ", "', () async {
       present(_session);
       final request = await open('GET', '/x');

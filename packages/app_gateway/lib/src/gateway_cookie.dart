@@ -1,69 +1,101 @@
+import 'gateway_check.dart';
 import 'gateway_credential.dart';
 
 /// Where the cookies of the sign-in WebView can be read.
 ///
-/// A sign-in through Cloudflare Access leaves `CF_Authorization` in the
-/// WebView's cookie store, and the cookie is HttpOnly by default, so the page
-/// cannot read it with `document.cookie`. Android's `CookieManager` can, and it
-/// is a native call.
+/// A gateway's session cookie is HttpOnly, so the page cannot read it with
+/// `document.cookie`. Android's `CookieManager` can, and it is a native call.
 abstract interface class GatewayCookieJar {
-  /// The values of every cookie [name] that the WebView would send to [url],
-  /// in the order it sends them; empty when it holds none. There can be several
-  /// (one for the host, an older one for its parent domain), and the first is
-  /// the oldest, not the best.
-  Future<List<String>> cookies(Uri url, String name);
+  /// The `Cookie` header the WebView would send to [url], null when it holds
+  /// none for it.
+  Future<String?> header(Uri url);
+
+  /// Writes what the WebView holds to disk now. It does so on its own only once
+  /// in a while, and an application killed before that has forgotten the sign-in.
+  Future<void> flush();
 
   /// Forgets every cookie the WebView holds: a signed-out server must not be
   /// signed back in by the cookie it left.
   Future<void> clear();
 }
 
-/// Every value of [name] in a `Cookie` header, `a=1; b=2` as the WebView
-/// returns it. Splits on the first `=` only (a value may hold more), and
-/// matches the whole name: `CF_Authorization` is not `X_CF_Authorization`. An
-/// empty value is not one.
-List<String> cookieValues(String? header, String name) {
-  if (header == null) return const [];
-  return [
-    for (final pair in header.split(';'))
-      if (pair.indexOf('=') case final at when at >= 0)
-        if (pair.substring(0, at).trim() == name)
-          if (pair.substring(at + 1).trim() case final value
-              when value.isNotEmpty)
-            value,
-  ];
-}
+/// The cookies in a `Cookie` header, `a=1; b=2`, in its order. Splits on the
+/// first `=` only (a value may hold more). A pair without a name or a value is
+/// left out.
+List<({String name, String value})> cookiePairs(String header) => [
+  for (final pair in header.split(';'))
+    if (pair.indexOf('=') case final at when at > 0)
+      if ((
+            name: pair.substring(0, at).trim(),
+            value: pair.substring(at + 1).trim(),
+          )
+          case final cookie
+          when cookie.name.isNotEmpty && cookie.value.isNotEmpty)
+        cookie,
+];
+
+/// Every value of [name] in a `Cookie` header, in its order.
+List<String> cookieValues(String? header, String name) => [
+  for (final pair in cookiePairs(header ?? ''))
+    if (pair.name == name) pair.value,
+];
 
 /// What a sign-in WebView does with the pages it reaches: after each one, asks
-/// the cookie store whether Access has signed it in, and says so once there is a
-/// session that has not ended.
+/// whether its cookies now open the gateway.
 class GatewaySignIn {
-  GatewaySignIn({required this.host, required this.jar, required this.now});
+  GatewaySignIn({
+    required this.server,
+    required this.jar,
+    required this.identify,
+    required this.now,
+    this.serverCookies = const {},
+  });
 
-  /// The host the session is for: the one Access is in front of.
-  final String host;
+  /// The server's https base address, on the host the session is for.
+  final Uri server;
   final GatewayCookieJar jar;
+
+  /// As [GatewayCheck.identify].
+  final Future<GatewayVerdict> Function(Uri server, GatewayCredential? sent)
+  identify;
   final DateTime Function() now;
 
-  /// The session the WebView holds for [host], or null while it holds none, or
-  /// only cookies that are not a usable token, or have already ended. Of several
-  /// the one that ends last counts: the cookie store lists an older cookie first,
-  /// so neither end of its order says which is current, and one left by an earlier
-  /// sign-in (a parent domain's, say) must not hide the one just issued.
+  /// The names of the cookies the server behind the gateway sets itself.
+  final Set<String> serverCookies;
+
+  /// The session the WebView holds for [server], or null while the gateway does
+  /// not accept it. A cookie being there proves nothing (Authentik sets its own
+  /// before anyone signed in, and the same one is good afterwards), so the
+  /// server is asked every time.
   Future<BrowserSession?> check() async {
-    final values = await jar.cookies(
-      Uri(scheme: 'https', host: host),
-      BrowserSession.cookieName,
-    );
-    final at = now();
-    BrowserSession? best;
-    for (final value in values) {
-      final session = BrowserSession.fromCookie(host: host, cookie: value);
-      if (session == null || session.isExpired(at)) continue;
-      if (best == null || session.expiresAt.isAfter(best.expiresAt)) {
-        best = session;
+    final path = server.path.endsWith('/') ? server.path : '${server.path}/';
+    var header = await jar.header(server.replace(path: path));
+    BrowserSession? opened;
+    while (true) {
+      final session = BrowserSession.fromHeader(
+        host: server.host,
+        header: header,
+        without: serverCookies,
+      );
+      if (session == null) return opened;
+      if (!session.isExpired(now())) {
+        final verdict = await identify(server, session);
+        if (verdict == GatewayVerdict.noAnswer) return opened;
+        if (verdict == GatewayVerdict.server &&
+            (opened == null || session.cookie == null)) {
+          opened = session;
+        }
       }
+      // A token left over from an earlier gateway, or a parent domain's, must
+      // neither hide the cookies that do open this one nor lend them its end:
+      // once more without it.
+      final token = session.cookie;
+      if (token == null) return opened;
+      header = [
+        for (final (:name, :value) in cookiePairs(header!))
+          if (name != BrowserSession.cookieName || value != token)
+            '$name=$value',
+      ].join('; ');
     }
-    return best;
   }
 }

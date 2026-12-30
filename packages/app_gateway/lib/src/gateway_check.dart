@@ -88,7 +88,7 @@ class GatewayCheck {
     if (verdict == GatewayVerdict.someoneElse &&
         sent != null &&
         sent == presented()) {
-      GatewaySessionSignal.ended(sent.host, token: sent is ServiceToken);
+      GatewaySessionSignal.ended(sent.host, token: sent.isFixed);
     }
     return verdict;
   }

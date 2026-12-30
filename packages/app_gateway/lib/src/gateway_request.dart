@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'gateway_cookie.dart';
 import 'gateway_credential.dart';
 
 /// Whether [to] is another service than [from], which a credential must not
@@ -93,9 +94,11 @@ class GatewayRequest implements HttpClientRequest {
           for (final cookie in _inner.cookies) '${cookie.name}=${cookie.value}',
         ];
         final ours = header.value;
-        final name = ours.substring(0, ours.indexOf('='));
+        final names = {for (final pair in cookiePairs(ours)) pair.name};
         wanted = [
-          ...theirs.where((pair) => !pair.startsWith('$name=')),
+          ...theirs.where(
+            (pair) => !names.contains(pair.split('=').first.trim()),
+          ),
           ours,
         ].where((pair) => pair.isNotEmpty).join('; ');
         if (_inner.cookies.isNotEmpty) _inner.cookies.clear();
