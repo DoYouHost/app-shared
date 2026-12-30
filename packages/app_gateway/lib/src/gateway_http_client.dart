@@ -12,10 +12,14 @@ import 'gateway_request.dart';
 /// Every request is an [GatewayRequest], which keeps that credential and an
 /// `X-API-Key` from following a redirect to another origin.
 class GatewayHttpClient implements HttpClient {
-  GatewayHttpClient(this._inner, this._access);
+  GatewayHttpClient(this._inner, this._access, {this.pinned = false});
 
   final HttpClient _inner;
   final GatewayCredential? _access;
+
+  /// Whether every request stays on its origin, with a credential or without:
+  /// for one that carries a secret of another kind, such as a token in its URL.
+  final bool pinned;
 
   @override
   Future<HttpClientRequest> open(
@@ -23,7 +27,11 @@ class GatewayHttpClient implements HttpClient {
     String host,
     int port,
     String path,
-  ) async => GatewayRequest(await _inner.open(method, host, port, path), null);
+  ) async => GatewayRequest(
+    await _inner.open(method, host, port, path),
+    null,
+    pinned: pinned,
+  );
 
   @override
   Future<HttpClientRequest> openUrl(String method, Uri url) async {
@@ -32,6 +40,7 @@ class GatewayHttpClient implements HttpClient {
     return GatewayRequest(
       request,
       access != null && access.appliesTo(url) ? access : null,
+      pinned: pinned,
     );
   }
 

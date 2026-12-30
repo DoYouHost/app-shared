@@ -4,6 +4,16 @@ import 'dart:io';
 
 import 'gateway_credential.dart';
 
+/// Whether [to] is another service than [from], which a credential must not
+/// reach.
+bool isAnotherOrigin(Uri from, Uri to) {
+  if (to.host != from.host) return true;
+  // A proxy that moves its own host to https: a key saved with an http
+  // address keeps working, and has only gone somewhere safer.
+  if (from.isScheme('http') && to.isScheme('https')) return false;
+  return !to.isScheme(from.scheme) || to.port != from.port;
+}
+
 /// A request to the server, with the Cloudflare Access credential when there is
 /// one. Two jobs `dart:io` does not do for it.
 ///
@@ -24,9 +34,9 @@ import 'gateway_credential.dart';
 /// check and limit, and so is one from http to https on the same host. A
 /// redirect to another origin is not followed: the caller gets the 3xx, as for a
 /// request that asked not to follow, and the credential stays behind. A request
-/// that carries neither credential follows to any host.
+/// that carries neither credential follows to any host, unless it is [pinned].
 class GatewayRequest implements HttpClientRequest {
-  GatewayRequest(this._inner, this._access) {
+  GatewayRequest(this._inner, this._access, {this.pinned = false}) {
     // Now, not in `close`: once a body has been written the inner request
     // refuses to change this ("Request already sent").
     _inner.followRedirects = false;
@@ -36,6 +46,9 @@ class GatewayRequest implements HttpClientRequest {
 
   final HttpClientRequest _inner;
   final GatewayCredential? _access;
+
+  /// Whether it stays on its origin whatever it carries.
+  final bool pinned;
 
   /// Completes with the response the caller gets, or with why there is none.
   /// `close` returns it, as `dart:io` returns its own `done`.
@@ -118,7 +131,7 @@ class GatewayRequest implements HttpClientRequest {
       var hop = _inner.uri;
       while (_followRedirects && response.isRedirect && !_aborted) {
         final target = _target(hop, response);
-        if (_carriesSecret && _anotherOrigin(hop, target)) break;
+        if (_staysOnOrigin && isAnotherOrigin(hop, target)) break;
         if (response.redirects.length >= _maxRedirects) {
           await _drain(response);
           throw RedirectException(
@@ -150,8 +163,8 @@ class GatewayRequest implements HttpClientRequest {
       (_draining = response.listen(null)).asFuture<void>();
 
   /// Read once the request is sent: callers set their headers after `openUrl`.
-  bool get _carriesSecret =>
-      _access != null || _inner.headers['X-API-Key'] != null;
+  bool get _staysOnOrigin =>
+      pinned || _access != null || _inner.headers['X-API-Key'] != null;
 
   /// Where [response], the answer of [hop], redirects. [hop] itself when it does
   /// not say: `redirect` raises the error `dart:io` gives for it.
@@ -164,14 +177,6 @@ class GatewayRequest implements HttpClientRequest {
       _discard(response);
       rethrow;
     }
-  }
-
-  static bool _anotherOrigin(Uri from, Uri to) {
-    if (to.host != from.host) return true;
-    // A proxy that moves its own host to https: a key saved with an http
-    // address keeps working, and has only gone somewhere safer.
-    if (from.isScheme('http') && to.isScheme('https')) return false;
-    return !to.isScheme(from.scheme) || to.port != from.port;
   }
 
   /// Closes the connection of a response nobody reads, whose body may not end.

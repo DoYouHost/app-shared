@@ -523,6 +523,33 @@ void main() {
     });
   });
 
+  test(
+    'a pinned request stays on its origin with nothing to protect',
+    () async {
+      Future<int> get(String from) async {
+        final client = GatewayHttpClient(
+          HttpClient(
+            context: SecurityContext()
+              ..setTrustedCertificatesBytes(_fixture('ca.pem')),
+          ),
+          null,
+          pinned: true,
+        );
+        addTearDown(() => client.close(force: true));
+        final response = await (await client.getUrl(Uri.parse(from))).close();
+        await response.drain<void>();
+        return response.statusCode;
+      }
+
+      redirects['/hop'] = (302, () => '${httpsUrl('localhost')}final');
+      expect(await get('${httpsUrl()}hop'), 302);
+      expect(paths, ['https GET /hop']);
+
+      redirects['/hop'] = (302, () => '${httpsUrl()}final');
+      expect(await get('http://127.0.0.1:${plain.port}/hop'), 200);
+    },
+  );
+
   group('an API key with no credential', () {
     Future<int> get(String from) async {
       final client = HttpClient();

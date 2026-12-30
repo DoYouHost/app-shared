@@ -4,6 +4,7 @@
 /// its `HttpOverrides`, and shows the user what [GatewayProbe] found.
 library;
 
+export 'src/gateway_check.dart';
 export 'src/gateway_cookie.dart';
 export 'src/gateway_credential.dart';
 export 'src/gateway_http_client.dart';
