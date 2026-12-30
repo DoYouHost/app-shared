@@ -3,7 +3,7 @@ description: >-
   Small things both applications need exactly the same way: tolerant JSON
   coercion, reading a number a person typed, measuring a label, asking a
   platform channel, byte sizes and hex colours, the demo-mode HTTP adapter, a
-  server address, and the classification of a failed request.
+  server address, the end of a JWT, and the classification of a failed request.
 version: 0.3.0
 publish_to: none
 

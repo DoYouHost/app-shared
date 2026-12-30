@@ -15,6 +15,7 @@ export 'src/dio_failure.dart';
 export 'src/format_bytes.dart';
 export 'src/hex_color.dart';
 export 'src/json_coerce.dart';
+export 'src/jwt.dart';
 export 'src/platform_query.dart';
 export 'src/reachability.dart';
 export 'src/retry_interceptor.dart';
