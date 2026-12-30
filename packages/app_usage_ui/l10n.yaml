@@ -1,0 +1,6 @@
+arb-dir: lib/l10n
+template-arb-file: usage_en.arb
+output-dir: lib/l10n
+output-localization-file: usage_localizations.dart
+output-class: UsageLocalizations
+nullable-getter: false

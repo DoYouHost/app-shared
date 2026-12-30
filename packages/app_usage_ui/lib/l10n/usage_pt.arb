@@ -1,0 +1,21 @@
+{
+  "@@locale": "pt",
+  "usageSectionTitle": "Estatísticas de utilização",
+  "usageSwitchTitle": "Estatísticas de utilização anónimas",
+  "usageDetailsTitle": "O que é enviado",
+  "usageDetailsSubtitle": "A lista e um exemplo",
+  "usagePromptTitle": "Ajudar a melhorar a aplicação?",
+  "usagePromptDetails": "O que é enviado exatamente",
+  "usagePromptAllow": "Aceito",
+  "usagePromptDecline": "Não, obrigado",
+  "usageSentHeader": "Enviado",
+  "usageSentScreens": "Ecrãs abertos",
+  "usageSentTaps": "Botões premidos",
+  "usageSentWrites": "Gravações aceites pelo servidor",
+  "usageSentSystem": "Versão da aplicação e do Android, idioma",
+  "usageSentNote": "No máximo uma vez por dia, sem contagem nem hora de uso.",
+  "usageExampleHeader": "Exemplo: um dia",
+  "usageNotSentHeader": "Não enviado",
+  "usageNotSentDevice": "Modelo do telemóvel",
+  "usageServerNote": "Contado com o Aptabase, software de código aberto, no servidor do próprio programador."
+}

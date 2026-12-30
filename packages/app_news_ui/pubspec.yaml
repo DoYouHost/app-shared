@@ -34,11 +34,15 @@ dependencies:
       url: https://github.com/DoYouHost/app-shared.git
       ref: v0.17.32
       path: packages/dash_kit
+  # The feed's "now" goes through the ambient clock so a test can move time.
+  clock: ^1.1.2
   dio: ^5.7.0
   # A real HTML parser: a post is cleaned by what it is allowed to contain, never
   # by patterns over its text.
   html: ^0.15.6
   material_ui: ^1.8.0
+  # Where `openNewsClient` keeps the last good feed.
+  path_provider: ^2.1.5
   # The post page. The same range the applications hold: a plugin a second
   # package pulls in must not move it.
   video_player: ^2.14.0
@@ -50,3 +54,4 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  path_provider_platform_interface: ^2.1.2

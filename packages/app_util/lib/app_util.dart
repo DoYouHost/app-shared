@@ -17,6 +17,7 @@ export 'src/hex_color.dart';
 export 'src/json_coerce.dart';
 export 'src/platform_query.dart';
 export 'src/reachability.dart';
+export 'src/retry_interceptor.dart';
 export 'src/server_url.dart';
 export 'src/text_measure.dart';
 export 'src/text_order.dart';

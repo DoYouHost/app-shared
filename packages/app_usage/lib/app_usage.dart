@@ -12,8 +12,8 @@
 /// * [UsageStorage] — where the consent and the ledger are kept;
 /// * [UsageTransport] — [AptabaseTransport] for a self-hosted Aptabase, or any
 ///   other sink;
-/// * the consent screen, which is the application's and calls
-///   [UsageReporter.setConsent].
+/// * the consent screen, which calls [UsageReporter.setConsent]: `app_usage_ui`,
+///   or the application's own.
 library;
 
 export 'src/action_tracker.dart';
@@ -24,3 +24,4 @@ export 'src/server_tracker.dart';
 export 'src/tap_tracker.dart';
 export 'src/usage_ledger.dart';
 export 'src/usage_reporter.dart';
+export 'src/usage_stats.dart';

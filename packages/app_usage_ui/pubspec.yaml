@@ -1,0 +1,47 @@
+name: app_usage_ui
+description: >-
+  The consent side of app_usage: the one-time question, the page that says what
+  is sent, and the controller that records only while the answer is yes.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Siblings by git ref, at the refs the applications pin, for the reason
+  # `app_diagnostics` gives: an application naming one by git and getting it
+  # here by path would hand pub two sources for one package.
+  # `pubspec_overrides.yaml` points them at the checkout for this repo's tests.
+  app_diagnostics:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.32
+      path: packages/app_diagnostics
+  app_usage:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.32
+      path: packages/app_usage
+  # Re-exports `dash_ui`, which is not named separately.
+  dash_kit:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.32
+      path: packages/dash_kit
+  flutter_riverpod: ^3.0.0
+  intl: ^0.20.2
+  material_ui: ^1.8.0
+
+dev_dependencies:
+  clock: ^1.1.2
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true

@@ -1,0 +1,21 @@
+{
+  "@@locale": "es",
+  "usageSectionTitle": "Estadísticas de uso",
+  "usageSwitchTitle": "Estadísticas de uso anónimas",
+  "usageDetailsTitle": "Qué se envía",
+  "usageDetailsSubtitle": "La lista y un ejemplo",
+  "usagePromptTitle": "¿Ayudar a mejorar la app?",
+  "usagePromptDetails": "Qué se envía exactamente",
+  "usagePromptAllow": "Acepto",
+  "usagePromptDecline": "No, gracias",
+  "usageSentHeader": "Se envía",
+  "usageSentScreens": "Pantallas abiertas",
+  "usageSentTaps": "Botones pulsados",
+  "usageSentWrites": "Cambios aceptados por el servidor",
+  "usageSentSystem": "Versión de la app y de Android, idioma",
+  "usageSentNote": "Como máximo una vez al día, sin recuento ni hora de uso.",
+  "usageExampleHeader": "Ejemplo: un día",
+  "usageNotSentHeader": "No se envía",
+  "usageNotSentDevice": "Modelo del teléfono",
+  "usageServerNote": "Se cuenta con Aptabase, software de código abierto, en el servidor propio del desarrollador."
+}

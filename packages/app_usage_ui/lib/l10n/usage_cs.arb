@@ -1,0 +1,21 @@
+{
+  "@@locale": "cs",
+  "usageSectionTitle": "Statistiky používání",
+  "usageSwitchTitle": "Anonymní statistiky používání",
+  "usageDetailsTitle": "Co se odesílá",
+  "usageDetailsSubtitle": "Seznam a příklad",
+  "usagePromptTitle": "Pomoci zlepšit aplikaci?",
+  "usagePromptDetails": "Co přesně se odesílá",
+  "usagePromptAllow": "Souhlasím",
+  "usagePromptDecline": "Ne, děkuji",
+  "usageSentHeader": "Odesílá se",
+  "usageSentScreens": "Otevřené obrazovky",
+  "usageSentTaps": "Stisknutá tlačítka",
+  "usageSentWrites": "Zápisy přijaté serverem",
+  "usageSentSystem": "Verze aplikace a Androidu, jazyk",
+  "usageSentNote": "Nejvýše jednou denně, bez počtu použití a časových údajů.",
+  "usageExampleHeader": "Příklad: jeden den",
+  "usageNotSentHeader": "Neodesílá se",
+  "usageNotSentDevice": "Model telefonu",
+  "usageServerNote": "Počítáno pomocí otevřeného softwaru Aptabase na vlastním serveru vývojáře."
+}

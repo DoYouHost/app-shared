@@ -2,8 +2,8 @@ name: app_usage
 description: >-
   Opt-in, anonymous "which parts of the app are used": the screens a user opened
   on a local day, kept as a set with no counts, no times and no order, and sent
-  to an Aptabase server once the day is over. The consent screen is the
-  application's.
+  to an Aptabase server once the day is over. The consent screen is in
+  app_usage_ui.
 version: 0.1.0
 publish_to: none
 

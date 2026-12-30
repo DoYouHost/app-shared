@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "usageSectionTitle": "Usage statistics",
+  "usageSwitchTitle": "Anonymous usage statistics",
+  "usageDetailsTitle": "What is sent",
+  "usageDetailsSubtitle": "The list and an example",
+  "usagePromptTitle": "Help improve the app?",
+  "usagePromptDetails": "What exactly is sent",
+  "usagePromptAllow": "I agree",
+  "usagePromptDecline": "No, thanks",
+  "usageSentHeader": "Sent",
+  "usageSentScreens": "Opened screens",
+  "usageSentTaps": "Pressed buttons",
+  "usageSentWrites": "Writes the server accepted",
+  "usageSentSystem": "App and Android version, language",
+  "usageSentNote": "Once a day at most, with no count or time of use.",
+  "usageExampleHeader": "Example: one day",
+  "usageNotSentHeader": "Not sent",
+  "usageNotSentDevice": "Phone model",
+  "usageServerNote": "Counted with Aptabase, open-source software, on the developer's own server."
+}

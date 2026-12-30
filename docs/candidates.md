@@ -551,3 +551,28 @@ Still optional, if an application wants them: the file pickers and exports
 gets the plugins; and the date and duration formats, which would need the
 package to carry its own `.arb` files.
 
+# Round five
+
+30 December 2026. What lubelogger still implemented itself, taken out of it.
+
+- **`app_news_ui` took the keys and the client**: `newsTrustedKeys` (two
+  byte-identical copies), `newsBase` and `openNewsClient(appId)`. The state file
+  keeps its name and folder, so installed applications keep their feed.
+- **`app_usage_ui` is new**: `usageControllerProvider`, `askForUsageStats` and
+  `UsageDetailsScreen`, with the texts both applications had word for word (the
+  French apostrophe is the typographic one). The lines that name an
+  application's own data come in through `UsageBindings`. It is lubelogger's
+  version, which has three fixes bambuddy's lacks: one question at a time, an
+  answer that survives its screen, and a withdrawal that shows at once.
+  `UsageConfig` and `UsageStats` went to `app_usage`; `open` takes a
+  `UsageStorage`, and the key it is stored under stays the application's.
+- **`dash_kit` took `FormSubmission`, `ScrollIntoView` and
+  `SliverResponsiveCards`** (with `responsiveColumns`). bambuddy's
+  `add_printer_screen` has the first one's logic by hand; the other two have no
+  caller there yet.
+- **`app_util` took `RetryInterceptor`**, which round one left in lubelogger. It
+  asks an `isOffline` callback instead of reading the offline cache's status.
+
+An application still declaring a `UsageConfig`, `UsageStats` or `newsBase` of its
+own gets an ambiguous import where it imports both, so it drops its copy in the
+commit that moves the ref.
