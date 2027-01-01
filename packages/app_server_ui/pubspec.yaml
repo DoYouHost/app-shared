@@ -1,0 +1,49 @@
+name: app_server_ui
+description: >-
+  The screens of app_server: a server's page and addresses, the server list and
+  switcher, the local address step and the home Wi-Fi permission flow, in nine
+  languages.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Siblings by git ref, at the refs the applications pin, for the reason
+  # `app_diagnostics` gives; `pubspec_overrides.yaml` points them at the checkout
+  # for this repo's tests.
+  app_diagnostics:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.37
+      path: packages/app_diagnostics
+  app_network:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.37
+      path: packages/app_network
+  app_server:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.37
+      path: packages/app_server
+  dash_kit:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.37
+      path: packages/dash_kit
+  intl: ^0.20.2
+  material_ui: ^1.8.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true

@@ -1,0 +1,91 @@
+{
+  "@@locale": "en",
+  "serverNameLabel": "Name",
+  "serverAddresses": "Addresses",
+  "serverAddress": "Server address",
+  "serverDefault": "Default",
+  "serverLocal": "Local",
+  "serverAddLocal": "Add local address",
+  "serverAddLocalNote": "Used on your home Wi-Fi",
+  "serverInUse": "in use",
+  "serverReasonNotHome": "Local not used: this is not a home network",
+  "serverReasonNoAnswer": "Local not used: it did not answer",
+  "serverReasonNoNetworks": "Local not used: add a home network",
+  "serverReasonUnavailable": "Local not used: the Wi-Fi name cannot be read",
+  "serverNoLocation": "No location access",
+  "serverNoBackgroundLocation": "No location access in the background",
+  "serverAllow": "Allow",
+  "serverLocationOff": "Location is off",
+  "serverTurnOn": "Turn on",
+  "serverHomeNetworks": "Home Wi-Fi networks",
+  "serverAddCurrentNetwork": "Add current network",
+  "serverTypeNetwork": "Type a network name",
+  "serverRemoveNetwork": "Remove network {name}",
+  "@serverRemoveNetwork": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverNetworkName": "Network name",
+  "serverNetworkTooLong": "Too long: 32 bytes at most",
+  "serverNetworkDuplicate": "Already on the list",
+  "serverAdd": "Add",
+  "serverSignOutRemove": "Sign out and remove",
+  "serverRemoveTitle": "Sign out and remove this server?",
+  "serverRemoveMessage": "This phone forgets the server’s addresses, its home networks and your sign-in.",
+  "serverLocalTitle": "Local address",
+  "serverDefaultTitle": "Default address",
+  "serverUrlLabel": "Address",
+  "serverUrlInvalid": "Enter a full address, starting with http:// or https://",
+  "serverProblemNoAnswer": "The server did not answer. Nothing was saved.",
+  "serverProblemCertificate": "The certificate was not accepted. Nothing was saved.",
+  "serverProblemGateway": "The login gateway refused. Nothing was saved.",
+  "serverProblemNotServer": "This address does not answer like your server. Nothing was saved.",
+  "serverSave": "Save",
+  "serverSaveAnyway": "Save anyway",
+  "serverRemoveLocal": "Remove local address",
+  "serverServers": "Servers",
+  "serverAddServer": "Add server",
+  "serverManage": "Manage servers",
+  "serverLocalInUse": "Local address",
+  "serverDefaultInUse": "Default address",
+  "serverSelectedLocal": "Selected · local address",
+  "serverSelectedDefault": "Selected · default address",
+  "serverSelected": "Selected",
+  "serverMuted": "Notifications off",
+  "serverStepIntro": "Optional: a second address, used only on your home Wi-Fi.",
+  "serverStepNeedsNetwork": "Add a home network to save.",
+  "serverSkip": "Skip",
+  "serverLocationTitle": "Location for home Wi-Fi",
+  "serverBackgroundTitle": "Location in the background",
+  "serverLocationMessage": "{app} collects location data to enable {features} to use your server's home address even when the app is closed or not in use.\n\nAndroid only tells an app the name of your Wi-Fi if it has precise location. {app} reads that name to know you are at home. It never reads where you are. The network name stays on your phone and is not sent to anyone.\n\nWithout it, the app uses only your default address.",
+  "@serverLocationMessage": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "features": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBackgroundMessage": "{app} collects location data to enable {features} to use your server's home address even when the app is closed or not in use.\n\nTo see your Wi-Fi name in the background, choose \"{option}\" on the next screen. Your position is never read, and the network name stays on your phone.\n\nIf you skip this, your local address is used only while the app is open.",
+  "@serverBackgroundMessage": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "features": {
+        "type": "String"
+      },
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "serverAllTheTime": "Allow all the time",
+  "serverNotNow": "Not now",
+  "serverAgree": "Agree"
+}

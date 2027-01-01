@@ -1,0 +1,35 @@
+name: app_server
+description: >-
+  Saved self-hosted servers and the addresses they answer on: the models and
+  their registry, the choice between the default address and one for home
+  Wi-Fi, the Dio interceptor that follows it and the HTTP client that gives each
+  origin its own trust and gateway credential. No plugin, no storage, no UI.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # By git ref at the ref the applications pin, for the reason `app_diagnostics`
+  # gives; `pubspec_overrides.yaml` points them at the checkout for this repo's
+  # tests.
+  app_gateway:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.37
+      path: packages/app_gateway
+  app_util:
+    git:
+      url: https://github.com/DoYouHost/app-shared.git
+      ref: v0.17.37
+      path: packages/app_util
+  dio: ^5.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  fake_async: ^1.3.0
+  flutter_lints: ^6.0.0
