@@ -12,8 +12,9 @@ import '../l10n/server_localizations.dart';
 /// Where Android no longer shows a dialog, [openAppSettings] opens instead and
 /// the answer is what was granted before: read it again on resume.
 ///
-/// [features] completes "collects location data to enable … to use your
-/// server's home address", in the application's words and language.
+/// [features] completes "Location access in the background lets … use the home
+/// address", in the application's words and language. Google Play asks for every
+/// feature that uses it to be named.
 /// [backgroundOption] is `PackageManager.getBackgroundPermissionOptionLabel()`,
 /// for an application that can read it.
 Future<HomeWifiPermissionStatus> requestHomeWifiAccess(
@@ -77,7 +78,7 @@ Future<HomeWifiPermissionStatus> _flow(
         !await explain(
           'location_disclosure',
           l10n.serverLocationTitle,
-          l10n.serverLocationMessage(appName, features),
+          l10n.serverLocationMessage(appName),
         ) ||
         !context.mounted) {
       return now;

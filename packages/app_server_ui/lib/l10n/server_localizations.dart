@@ -420,25 +420,25 @@ abstract class ServerLocalizations {
   /// No description provided for @serverLocationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Location for home Wi-Fi'**
+  /// **'Recognise your home Wi-Fi?'**
   String get serverLocationTitle;
 
   /// No description provided for @serverBackgroundTitle.
   ///
   /// In en, this message translates to:
-  /// **'Location in the background'**
+  /// **'Also when the app is closed?'**
   String get serverBackgroundTitle;
 
   /// No description provided for @serverLocationMessage.
   ///
   /// In en, this message translates to:
-  /// **'{app} collects location data to enable {features} to use your server\'s home address even when the app is closed or not in use.\n\nAndroid only tells an app the name of your Wi-Fi if it has precise location. {app} reads that name to know you are at home. It never reads where you are. The network name stays on your phone and is not sent to anyone.\n\nWithout it, the app uses only your default address.'**
-  String serverLocationMessage(String app, String features);
+  /// **'Android lets an app read the Wi-Fi name only with location access. {app} uses the name to know when to use your server\'s home address, even when the app is closed or not in use.\n\nYour location is not collected or sent anywhere.'**
+  String serverLocationMessage(String app);
 
   /// No description provided for @serverBackgroundMessage.
   ///
   /// In en, this message translates to:
-  /// **'{app} collects location data to enable {features} to use your server\'s home address even when the app is closed or not in use.\n\nTo see your Wi-Fi name in the background, choose \"{option}\" on the next screen. Your position is never read, and the network name stays on your phone.\n\nIf you skip this, your local address is used only while the app is open.'**
+  /// **'On the next screen, choose \"{option}\".\n\nLocation access in the background lets {features} use the home address when the app is closed or not in use. {app} reads only the Wi-Fi name. Your location is not collected or sent anywhere.'**
   String serverBackgroundMessage(String app, String features, String option);
 
   /// No description provided for @serverAllTheTime.

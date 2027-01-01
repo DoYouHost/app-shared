@@ -174,19 +174,19 @@ class ServerLocalizationsDe extends ServerLocalizations {
   String get serverSkip => 'Überspringen';
 
   @override
-  String get serverLocationTitle => 'Standort für das Heim-WLAN';
+  String get serverLocationTitle => 'Dein Heim-WLAN erkennen?';
 
   @override
-  String get serverBackgroundTitle => 'Standort im Hintergrund';
+  String get serverBackgroundTitle => 'Auch bei geschlossener App?';
 
   @override
-  String serverLocationMessage(String app, String features) {
-    return '$app erfasst Standortdaten, damit $features die Heimadresse deines Servers verwenden können, auch wenn die App geschlossen ist oder nicht verwendet wird.\n\nAndroid verrät einer App den Namen deines WLANs nur, wenn sie den genauen Standort kennt. $app liest diesen Namen, um zu erkennen, dass du zu Hause bist. Es liest nie, wo du bist. Der Netzwerkname bleibt auf deinem Telefon und wird an niemanden gesendet.\n\nOhne diese Berechtigung verwendet die App nur deine Standardadresse.';
+  String serverLocationMessage(String app) {
+    return 'Android lässt eine App den WLAN-Namen nur mit Standortzugriff lesen. Am Namen erkennt $app, wann die Heimadresse deines Servers verwendet wird, auch wenn die App geschlossen ist oder nicht verwendet wird.\n\nDein Standort wird nicht erfasst und nirgendwohin gesendet.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return '$app erfasst Standortdaten, damit $features die Heimadresse deines Servers verwenden können, auch wenn die App geschlossen ist oder nicht verwendet wird.\n\nUm deinen WLAN-Namen im Hintergrund zu sehen, wähle auf dem nächsten Bildschirm „$option“. Dein Standort wird nie gelesen, und der Netzwerkname bleibt auf deinem Telefon.\n\nWenn du das überspringst, wird deine lokale Adresse nur verwendet, solange die App geöffnet ist.';
+    return 'Wähle auf dem nächsten Bildschirm „$option“.\n\nMit Standortzugriff im Hintergrund können $features die Heimadresse verwenden, wenn die App geschlossen ist oder nicht verwendet wird. $app liest nur den WLAN-Namen. Dein Standort wird nicht erfasst und nirgendwohin gesendet.';
   }
 
   @override

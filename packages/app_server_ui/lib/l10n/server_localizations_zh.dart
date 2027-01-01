@@ -164,19 +164,19 @@ class ServerLocalizationsZh extends ServerLocalizations {
   String get serverSkip => '跳过';
 
   @override
-  String get serverLocationTitle => '用于家庭 Wi-Fi 的位置权限';
+  String get serverLocationTitle => '识别你的家庭 Wi-Fi？';
 
   @override
-  String get serverBackgroundTitle => '后台位置权限';
+  String get serverBackgroundTitle => '应用关闭时也使用？';
 
   @override
-  String serverLocationMessage(String app, String features) {
-    return '$app 会收集位置数据，以便$features能够使用服务器的家庭地址，即使应用已关闭或未在使用。\n\nAndroid 只向拥有精确位置权限的应用提供 Wi-Fi 名称。$app 读取该名称以判断你是否在家，绝不读取你所在的位置。网络名称保留在你的手机上，不会发送给任何人。\n\n没有此权限时，应用只使用默认地址。';
+  String serverLocationMessage(String app) {
+    return 'Android 只允许拥有位置权限的应用读取 Wi-Fi 名称。$app 根据该名称判断何时使用服务器的家庭地址，即使应用已关闭或未在使用。\n\n你的位置不会被收集，也不会发送到任何地方。';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return '$app 会收集位置数据，以便$features能够使用服务器的家庭地址，即使应用已关闭或未在使用。\n\n要在后台读取 Wi-Fi 名称，请在下一个界面选择“$option”。你的位置绝不会被读取，网络名称保留在你的手机上。\n\n如果跳过此步骤，仅在应用打开时使用本地地址。';
+    return '在下一个界面选择“$option”。\n\n有了后台位置权限，$features在应用已关闭或未在使用时也能使用家庭地址。$app 只读取 Wi-Fi 名称。你的位置不会被收集，也不会发送到任何地方。';
   }
 
   @override

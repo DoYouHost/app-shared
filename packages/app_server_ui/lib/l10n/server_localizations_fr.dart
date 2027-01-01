@@ -176,19 +176,19 @@ class ServerLocalizationsFr extends ServerLocalizations {
   String get serverSkip => 'Passer';
 
   @override
-  String get serverLocationTitle => 'Position pour le Wi-Fi domestique';
+  String get serverLocationTitle => 'Reconnaître votre Wi-Fi domestique ?';
 
   @override
-  String get serverBackgroundTitle => 'Position en arrière-plan';
+  String get serverBackgroundTitle => 'Même quand l’application est fermée ?';
 
   @override
-  String serverLocationMessage(String app, String features) {
-    return '$app collecte des données de localisation pour permettre à $features d’utiliser l’adresse domestique de votre serveur, même lorsque l’application est fermée ou n’est pas utilisée.\n\nAndroid ne communique le nom de votre Wi-Fi qu’aux applications ayant la position précise. $app lit ce nom pour savoir que vous êtes chez vous. Il ne lit jamais où vous êtes. Le nom du réseau reste sur votre téléphone et n’est envoyé à personne.\n\nSans cette autorisation, l’application utilise uniquement votre adresse par défaut.';
+  String serverLocationMessage(String app) {
+    return 'Android ne laisse une application lire le nom du Wi-Fi qu’avec l’accès à la position. Grâce à ce nom, $app sait quand utiliser l’adresse domestique de votre serveur, même lorsque l’application est fermée ou n’est pas utilisée.\n\nVotre position n’est ni collectée ni envoyée où que ce soit.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return '$app collecte des données de localisation pour permettre à $features d’utiliser l’adresse domestique de votre serveur, même lorsque l’application est fermée ou n’est pas utilisée.\n\nPour voir le nom de votre Wi-Fi en arrière-plan, choisissez « $option » sur l’écran suivant. Votre position n’est jamais lue et le nom du réseau reste sur votre téléphone.\n\nSi vous ignorez cette étape, votre adresse locale n’est utilisée que lorsque l’application est ouverte.';
+    return 'Sur l’écran suivant, choisissez « $option ».\n\nL’accès à la position en arrière-plan permet à $features d’utiliser l’adresse domestique lorsque l’application est fermée ou n’est pas utilisée. $app lit uniquement le nom du Wi-Fi. Votre position n’est ni collectée ni envoyée où que ce soit.';
   }
 
   @override

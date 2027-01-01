@@ -174,19 +174,19 @@ class ServerLocalizationsEn extends ServerLocalizations {
   String get serverSkip => 'Skip';
 
   @override
-  String get serverLocationTitle => 'Location for home Wi-Fi';
+  String get serverLocationTitle => 'Recognise your home Wi-Fi?';
 
   @override
-  String get serverBackgroundTitle => 'Location in the background';
+  String get serverBackgroundTitle => 'Also when the app is closed?';
 
   @override
-  String serverLocationMessage(String app, String features) {
-    return '$app collects location data to enable $features to use your server\'s home address even when the app is closed or not in use.\n\nAndroid only tells an app the name of your Wi-Fi if it has precise location. $app reads that name to know you are at home. It never reads where you are. The network name stays on your phone and is not sent to anyone.\n\nWithout it, the app uses only your default address.';
+  String serverLocationMessage(String app) {
+    return 'Android lets an app read the Wi-Fi name only with location access. $app uses the name to know when to use your server\'s home address, even when the app is closed or not in use.\n\nYour location is not collected or sent anywhere.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return '$app collects location data to enable $features to use your server\'s home address even when the app is closed or not in use.\n\nTo see your Wi-Fi name in the background, choose \"$option\" on the next screen. Your position is never read, and the network name stays on your phone.\n\nIf you skip this, your local address is used only while the app is open.';
+    return 'On the next screen, choose \"$option\".\n\nLocation access in the background lets $features use the home address when the app is closed or not in use. $app reads only the Wi-Fi name. Your location is not collected or sent anywhere.';
   }
 
   @override

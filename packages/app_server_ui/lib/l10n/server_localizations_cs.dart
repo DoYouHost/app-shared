@@ -172,19 +172,19 @@ class ServerLocalizationsCs extends ServerLocalizations {
   String get serverSkip => 'Přeskočit';
 
   @override
-  String get serverLocationTitle => 'Poloha pro domácí Wi-Fi';
+  String get serverLocationTitle => 'Rozpoznávat domácí Wi-Fi?';
 
   @override
-  String get serverBackgroundTitle => 'Poloha na pozadí';
+  String get serverBackgroundTitle => 'I při zavřené aplikaci?';
 
   @override
-  String serverLocationMessage(String app, String features) {
-    return '$app shromažďuje údaje o poloze, aby $features mohly používat domácí adresu vašeho serveru, i když je aplikace zavřená nebo se nepoužívá.\n\nAndroid sdělí aplikaci název vaší Wi-Fi jen tehdy, když má přesnou polohu. $app tento název čte, aby poznal, že jste doma. Nikdy nečte, kde jste. Název sítě zůstává v telefonu a nikomu se neposílá.\n\nBez tohoto souhlasu aplikace používá jen výchozí adresu.';
+  String serverLocationMessage(String app) {
+    return 'Android dovolí aplikaci přečíst název Wi-Fi jen s přístupem k poloze. $app podle něj pozná, kdy použít domácí adresu vašeho serveru, i když je aplikace zavřená nebo se nepoužívá.\n\nVaše poloha se neshromažďuje ani nikam neodesílá.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return '$app shromažďuje údaje o poloze, aby $features mohly používat domácí adresu vašeho serveru, i když je aplikace zavřená nebo se nepoužívá.\n\nAby bylo možné zjistit název Wi-Fi na pozadí, vyberte na další obrazovce „$option“. Vaše poloha se nikdy nečte a název sítě zůstává v telefonu.\n\nPokud tento krok přeskočíte, místní adresa se bude používat jen při otevřené aplikaci.';
+    return 'Na další obrazovce vyberte „$option“.\n\nDíky přístupu k poloze na pozadí mohou $features používat domácí adresu, když je aplikace zavřená nebo se nepoužívá. $app čte jen název Wi-Fi. Vaše poloha se neshromažďuje ani nikam neodesílá.';
   }
 
   @override

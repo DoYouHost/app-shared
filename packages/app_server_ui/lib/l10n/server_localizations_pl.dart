@@ -172,19 +172,19 @@ class ServerLocalizationsPl extends ServerLocalizations {
   String get serverSkip => 'Pomiń';
 
   @override
-  String get serverLocationTitle => 'Lokalizacja dla domowego Wi-Fi';
+  String get serverLocationTitle => 'Rozpoznawać domowe Wi-Fi?';
 
   @override
-  String get serverBackgroundTitle => 'Lokalizacja w tle';
+  String get serverBackgroundTitle => 'Także przy zamkniętej aplikacji?';
 
   @override
-  String serverLocationMessage(String app, String features) {
-    return '$app zbiera dane o lokalizacji, aby $features mogły korzystać z domowego adresu serwera, także gdy aplikacja jest zamknięta lub nieużywana.\n\nAndroid podaje nazwę sieci Wi-Fi tylko aplikacji z dokładną lokalizacją. $app odczytuje tę nazwę, żeby wiedzieć, że jesteś w domu. Nigdy nie odczytuje, gdzie jesteś. Nazwa sieci zostaje w telefonie i nie jest nikomu wysyłana.\n\nBez tej zgody aplikacja używa tylko adresu domyślnego.';
+  String serverLocationMessage(String app) {
+    return 'Android pozwala odczytać nazwę Wi-Fi tylko z dostępem do lokalizacji. Dzięki niej $app wie, kiedy użyć domowego adresu serwera, także gdy aplikacja jest zamknięta lub nieużywana.\n\nTwoja lokalizacja nie jest zbierana ani nigdzie wysyłana.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return '$app zbiera dane o lokalizacji, aby $features mogły korzystać z domowego adresu serwera, także gdy aplikacja jest zamknięta lub nieużywana.\n\nAby odczytać nazwę sieci Wi-Fi w tle, na następnym ekranie wybierz „$option”. Twoje położenie nie jest odczytywane, a nazwa sieci zostaje w telefonie.\n\nJeśli to pominiesz, adres lokalny będzie używany tylko przy otwartej aplikacji.';
+    return 'Na następnym ekranie wybierz „$option”.\n\nDzięki dostępowi do lokalizacji w tle $features mogą korzystać z domowego adresu, gdy aplikacja jest zamknięta lub nieużywana. $app odczytuje tylko nazwę Wi-Fi. Twoja lokalizacja nie jest zbierana ani nigdzie wysyłana.';
   }
 
   @override

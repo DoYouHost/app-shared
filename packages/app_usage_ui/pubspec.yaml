@@ -20,18 +20,18 @@ dependencies:
   app_diagnostics:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.37
+      ref: v0.17.38
       path: packages/app_diagnostics
   app_usage:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.37
+      ref: v0.17.38
       path: packages/app_usage
   # Re-exports `dash_ui`, which is not named separately.
   dash_kit:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.37
+      ref: v0.17.38
       path: packages/dash_kit
   flutter_riverpod: ^3.0.0
   intl: ^0.20.2

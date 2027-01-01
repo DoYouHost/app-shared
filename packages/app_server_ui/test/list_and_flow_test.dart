@@ -106,16 +106,20 @@ void main() {
       await start(tester, android);
       expect(android.calls, isEmpty);
       expect(
-        find.textContaining(
-          'Bambuddy collects location data to enable print alerts, widgets and '
-          'your watch to use your server\'s home address even when the app is '
-          'closed or not in use.',
-        ),
+        find.textContaining('Your location is not collected'),
         findsOneWidget,
       );
       await answer(tester, _agree);
       expect(android.calls, ['request']);
-      expect(find.textContaining('"Allow all the time"'), findsOneWidget);
+      // What Google Play asks a background disclosure to say.
+      for (final said in [
+        '"Allow all the time"',
+        'Location access in the background',
+        'print alerts, widgets and your watch',
+        'when the app is closed or not in use',
+      ]) {
+        expect(find.textContaining(said), findsOneWidget, reason: said);
+      }
       await answer(tester, _agreeBg);
       expect(android.calls, ['request', 'background']);
       expect(android.result!.access, LocationAccess.always);
@@ -262,15 +266,14 @@ void main() {
       for (final locale in ServerLocalizations.supportedLocales) {
         final l = lookupServerLocalizations(locale);
         for (final text in [
-          l.serverLocationMessage('APP', 'FEATURES'),
+          l.serverLocationMessage('APP'),
           l.serverBackgroundMessage('APP', 'FEATURES', 'OPTION'),
         ]) {
           expect(text, contains('APP'), reason: '$locale');
-          expect(text, contains('FEATURES'), reason: '$locale');
         }
         expect(
-          l.serverBackgroundMessage('a', 'f', 'OPTION'),
-          contains('OPTION'),
+          l.serverBackgroundMessage('a', 'FEATURES', 'OPTION'),
+          allOf(contains('FEATURES'), contains('OPTION')),
         );
         expect(l.serverRemoveNetwork('NET'), contains('NET'));
       }

@@ -175,19 +175,19 @@ class ServerLocalizationsPt extends ServerLocalizations {
   String get serverSkip => 'Ignorar';
 
   @override
-  String get serverLocationTitle => 'Localização para o Wi-Fi de casa';
+  String get serverLocationTitle => 'Reconhecer o Wi-Fi de casa?';
 
   @override
-  String get serverBackgroundTitle => 'Localização em segundo plano';
+  String get serverBackgroundTitle => 'Também com a app fechada?';
 
   @override
-  String serverLocationMessage(String app, String features) {
-    return '$app recolhe dados de localização para que $features possam usar o endereço de casa do seu servidor, mesmo quando a app está fechada ou não está a ser utilizada.\n\nO Android só indica o nome do seu Wi-Fi a uma app com localização exata. $app lê esse nome para saber que está em casa. Nunca lê onde está. O nome da rede fica no seu telemóvel e não é enviado a ninguém.\n\nSem esta autorização, a app usa apenas o endereço predefinido.';
+  String serverLocationMessage(String app) {
+    return 'O Android só deixa uma app ler o nome do Wi-Fi com acesso à localização. Com esse nome, $app sabe quando usar o endereço de casa do seu servidor, mesmo quando a app está fechada ou não está a ser utilizada.\n\nA sua localização não é recolhida nem enviada para lado nenhum.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return '$app recolhe dados de localização para que $features possam usar o endereço de casa do seu servidor, mesmo quando a app está fechada ou não está a ser utilizada.\n\nPara ver o nome do Wi-Fi em segundo plano, escolha «$option» no ecrã seguinte. A sua posição nunca é lida e o nome da rede fica no telemóvel.\n\nSe ignorar este passo, o endereço local só é usado com a app aberta.';
+    return 'No ecrã seguinte, escolha «$option».\n\nCom o acesso à localização em segundo plano, $features podem usar o endereço de casa quando a app está fechada ou não está a ser utilizada. $app lê apenas o nome do Wi-Fi. A sua localização não é recolhida nem enviada para lado nenhum.';
   }
 
   @override
@@ -371,19 +371,19 @@ class ServerLocalizationsPtBr extends ServerLocalizationsPt {
   String get serverSkip => 'Pular';
 
   @override
-  String get serverLocationTitle => 'Localização para o Wi-Fi de casa';
+  String get serverLocationTitle => 'Reconhecer o Wi-Fi de casa?';
 
   @override
-  String get serverBackgroundTitle => 'Localização em segundo plano';
+  String get serverBackgroundTitle => 'Também com o app fechado?';
 
   @override
-  String serverLocationMessage(String app, String features) {
-    return '$app coleta dados de localização para que $features possam usar o endereço de casa do seu servidor, mesmo quando o app está fechado ou não está em uso.\n\nO Android só informa o nome do seu Wi-Fi a um app com localização precisa. $app lê esse nome para saber que você está em casa. Ele nunca lê onde você está. O nome da rede fica no seu celular e não é enviado a ninguém.\n\nSem essa permissão, o app usa apenas o endereço padrão.';
+  String serverLocationMessage(String app) {
+    return 'O Android só permite que um app leia o nome do Wi-Fi com acesso à localização. Com esse nome, $app sabe quando usar o endereço de casa do seu servidor, mesmo quando o app está fechado ou não está em uso.\n\nSua localização não é coletada nem enviada a lugar nenhum.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return '$app coleta dados de localização para que $features possam usar o endereço de casa do seu servidor, mesmo quando o app está fechado ou não está em uso.\n\nPara ver o nome do Wi-Fi em segundo plano, escolha “$option” na próxima tela. Sua posição nunca é lida e o nome da rede fica no seu celular.\n\nSe você pular esta etapa, o endereço local só é usado com o app aberto.';
+    return 'Na próxima tela, escolha “$option”.\n\nCom o acesso à localização em segundo plano, $features podem usar o endereço de casa quando o app está fechado ou não está em uso. $app lê apenas o nome do Wi-Fi. Sua localização não é coletada nem enviada a lugar nenhum.';
   }
 
   @override
