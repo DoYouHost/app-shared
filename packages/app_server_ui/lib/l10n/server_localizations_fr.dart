@@ -183,12 +183,12 @@ class ServerLocalizationsFr extends ServerLocalizations {
 
   @override
   String serverLocationMessage(String app) {
-    return 'Android ne laisse une application lire le nom du Wi-Fi qu’avec l’accès à la position. Grâce à ce nom, $app sait quand utiliser l’adresse domestique de votre serveur, même lorsque l’application est fermée ou n’est pas utilisée.\n\nVotre position n’est ni collectée ni envoyée où que ce soit.';
+    return 'Android ne laisse une application lire le nom du Wi-Fi qu’avec l’accès à la position. Grâce à ce nom, $app sait quand utiliser l’adresse domestique de votre serveur, même lorsque l’application est fermée ou n’est pas utilisée.\n\nCet accès ne sert ni à déterminer ni à envoyer votre position.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return 'Sur l’écran suivant, choisissez « $option ».\n\nL’accès à la position en arrière-plan permet à $features d’utiliser l’adresse domestique lorsque l’application est fermée ou n’est pas utilisée. $app lit uniquement le nom du Wi-Fi. Votre position n’est ni collectée ni envoyée où que ce soit.';
+    return 'Sur l’écran suivant, choisissez « $option ».\n\nL’accès à la position en arrière-plan permet à $features d’utiliser l’adresse domestique lorsque l’application est fermée ou n’est pas utilisée. $app lit uniquement le nom du Wi-Fi. Cet accès ne sert ni à déterminer ni à envoyer votre position.';
   }
 
   @override

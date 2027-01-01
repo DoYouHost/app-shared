@@ -171,12 +171,12 @@ class ServerLocalizationsZh extends ServerLocalizations {
 
   @override
   String serverLocationMessage(String app) {
-    return 'Android 只允许拥有位置权限的应用读取 Wi-Fi 名称。$app 根据该名称判断何时使用服务器的家庭地址，即使应用已关闭或未在使用。\n\n你的位置不会被收集，也不会发送到任何地方。';
+    return 'Android 只允许拥有位置权限的应用读取 Wi-Fi 名称。$app 根据该名称判断何时使用服务器的家庭地址，即使应用已关闭或未在使用。\n\n此权限不会用于确定或发送你的位置。';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return '在下一个界面选择“$option”。\n\n有了后台位置权限，$features在应用已关闭或未在使用时也能使用家庭地址。$app 只读取 Wi-Fi 名称。你的位置不会被收集，也不会发送到任何地方。';
+    return '在下一个界面选择“$option”。\n\n有了后台位置权限，$features在应用已关闭或未在使用时也能使用家庭地址。$app 只读取 Wi-Fi 名称。此权限不会用于确定或发送你的位置。';
   }
 
   @override

@@ -181,12 +181,12 @@ class ServerLocalizationsEn extends ServerLocalizations {
 
   @override
   String serverLocationMessage(String app) {
-    return 'Android lets an app read the Wi-Fi name only with location access. $app uses the name to know when to use your server\'s home address, even when the app is closed or not in use.\n\nYour location is not collected or sent anywhere.';
+    return 'Android lets an app read the Wi-Fi name only with location access. $app uses the name to know when to use your server\'s home address, even when the app is closed or not in use.\n\nThis access is not used to find or send your location.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return 'On the next screen, choose \"$option\".\n\nLocation access in the background lets $features use the home address when the app is closed or not in use. $app reads only the Wi-Fi name. Your location is not collected or sent anywhere.';
+    return 'On the next screen, choose \"$option\".\n\nLocation access in the background lets $features use the home address when the app is closed or not in use. $app reads only the Wi-Fi name. This access is not used to find or send your location.';
   }
 
   @override

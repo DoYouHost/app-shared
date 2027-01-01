@@ -182,12 +182,12 @@ class ServerLocalizationsPt extends ServerLocalizations {
 
   @override
   String serverLocationMessage(String app) {
-    return 'O Android só deixa uma app ler o nome do Wi-Fi com acesso à localização. Com esse nome, $app sabe quando usar o endereço de casa do seu servidor, mesmo quando a app está fechada ou não está a ser utilizada.\n\nA sua localização não é recolhida nem enviada para lado nenhum.';
+    return 'O Android só deixa uma app ler o nome do Wi-Fi com acesso à localização. Com esse nome, $app sabe quando usar o endereço de casa do seu servidor, mesmo quando a app está fechada ou não está a ser utilizada.\n\nEste acesso não serve para determinar nem enviar a sua localização.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return 'No ecrã seguinte, escolha «$option».\n\nCom o acesso à localização em segundo plano, $features podem usar o endereço de casa quando a app está fechada ou não está a ser utilizada. $app lê apenas o nome do Wi-Fi. A sua localização não é recolhida nem enviada para lado nenhum.';
+    return 'No ecrã seguinte, escolha «$option».\n\nCom o acesso à localização em segundo plano, $features podem usar o endereço de casa quando a app está fechada ou não está a ser utilizada. $app lê apenas o nome do Wi-Fi. Este acesso não serve para determinar nem enviar a sua localização.';
   }
 
   @override
@@ -378,12 +378,12 @@ class ServerLocalizationsPtBr extends ServerLocalizationsPt {
 
   @override
   String serverLocationMessage(String app) {
-    return 'O Android só permite que um app leia o nome do Wi-Fi com acesso à localização. Com esse nome, $app sabe quando usar o endereço de casa do seu servidor, mesmo quando o app está fechado ou não está em uso.\n\nSua localização não é coletada nem enviada a lugar nenhum.';
+    return 'O Android só permite que um app leia o nome do Wi-Fi com acesso à localização. Com esse nome, $app sabe quando usar o endereço de casa do seu servidor, mesmo quando o app está fechado ou não está em uso.\n\nEsse acesso não serve para descobrir nem enviar sua localização.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return 'Na próxima tela, escolha “$option”.\n\nCom o acesso à localização em segundo plano, $features podem usar o endereço de casa quando o app está fechado ou não está em uso. $app lê apenas o nome do Wi-Fi. Sua localização não é coletada nem enviada a lugar nenhum.';
+    return 'Na próxima tela, escolha “$option”.\n\nCom o acesso à localização em segundo plano, $features podem usar o endereço de casa quando o app está fechado ou não está em uso. $app lê apenas o nome do Wi-Fi. Esse acesso não serve para descobrir nem enviar sua localização.';
   }
 
   @override

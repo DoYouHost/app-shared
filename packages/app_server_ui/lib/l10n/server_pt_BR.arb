@@ -53,8 +53,8 @@
   "serverSkip": "Pular",
   "serverLocationTitle": "Reconhecer o Wi-Fi de casa?",
   "serverBackgroundTitle": "Também com o app fechado?",
-  "serverLocationMessage": "O Android só permite que um app leia o nome do Wi-Fi com acesso à localização. Com esse nome, {app} sabe quando usar o endereço de casa do seu servidor, mesmo quando o app está fechado ou não está em uso.\n\nSua localização não é coletada nem enviada a lugar nenhum.",
-  "serverBackgroundMessage": "Na próxima tela, escolha “{option}”.\n\nCom o acesso à localização em segundo plano, {features} podem usar o endereço de casa quando o app está fechado ou não está em uso. {app} lê apenas o nome do Wi-Fi. Sua localização não é coletada nem enviada a lugar nenhum.",
+  "serverLocationMessage": "O Android só permite que um app leia o nome do Wi-Fi com acesso à localização. Com esse nome, {app} sabe quando usar o endereço de casa do seu servidor, mesmo quando o app está fechado ou não está em uso.\n\nEsse acesso não serve para descobrir nem enviar sua localização.",
+  "serverBackgroundMessage": "Na próxima tela, escolha “{option}”.\n\nCom o acesso à localização em segundo plano, {features} podem usar o endereço de casa quando o app está fechado ou não está em uso. {app} lê apenas o nome do Wi-Fi. Esse acesso não serve para descobrir nem enviar sua localização.",
   "serverAllTheTime": "Permitir o tempo todo",
   "serverNotNow": "Agora não",
   "serverAgree": "Concordo"

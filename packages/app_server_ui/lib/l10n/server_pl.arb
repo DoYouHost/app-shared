@@ -53,8 +53,8 @@
   "serverSkip": "Pomiń",
   "serverLocationTitle": "Rozpoznawać domowe Wi-Fi?",
   "serverBackgroundTitle": "Także przy zamkniętej aplikacji?",
-  "serverLocationMessage": "Android pozwala odczytać nazwę Wi-Fi tylko z dostępem do lokalizacji. Dzięki niej {app} wie, kiedy użyć domowego adresu serwera, także gdy aplikacja jest zamknięta lub nieużywana.\n\nTwoja lokalizacja nie jest zbierana ani nigdzie wysyłana.",
-  "serverBackgroundMessage": "Na następnym ekranie wybierz „{option}”.\n\nDzięki dostępowi do lokalizacji w tle {features} mogą korzystać z domowego adresu, gdy aplikacja jest zamknięta lub nieużywana. {app} odczytuje tylko nazwę Wi-Fi. Twoja lokalizacja nie jest zbierana ani nigdzie wysyłana.",
+  "serverLocationMessage": "Android pozwala odczytać nazwę Wi-Fi tylko z dostępem do lokalizacji. Dzięki niej {app} wie, kiedy użyć domowego adresu serwera, także gdy aplikacja jest zamknięta lub nieużywana.\n\nTen dostęp nie służy do ustalania ani wysyłania Twojej lokalizacji.",
+  "serverBackgroundMessage": "Na następnym ekranie wybierz „{option}”.\n\nDzięki dostępowi do lokalizacji w tle {features} mogą korzystać z domowego adresu, gdy aplikacja jest zamknięta lub nieużywana. {app} odczytuje tylko nazwę Wi-Fi. Ten dostęp nie służy do ustalania ani wysyłania Twojej lokalizacji.",
   "serverAllTheTime": "Zezwalaj przez cały czas",
   "serverNotNow": "Nie teraz",
   "serverAgree": "Zgadzam się"

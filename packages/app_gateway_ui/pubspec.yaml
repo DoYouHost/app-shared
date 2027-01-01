@@ -20,18 +20,18 @@ dependencies:
   app_diagnostics:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.38
+      ref: v0.17.39
       path: packages/app_diagnostics
   app_gateway:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.38
+      ref: v0.17.39
       path: packages/app_gateway
   # Re-exports `dash_ui`, which is not named separately.
   dash_kit:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.38
+      ref: v0.17.39
       path: packages/dash_kit
   intl: ^0.20.2
   material_ui: ^1.8.0

@@ -179,12 +179,12 @@ class ServerLocalizationsPl extends ServerLocalizations {
 
   @override
   String serverLocationMessage(String app) {
-    return 'Android pozwala odczytać nazwę Wi-Fi tylko z dostępem do lokalizacji. Dzięki niej $app wie, kiedy użyć domowego adresu serwera, także gdy aplikacja jest zamknięta lub nieużywana.\n\nTwoja lokalizacja nie jest zbierana ani nigdzie wysyłana.';
+    return 'Android pozwala odczytać nazwę Wi-Fi tylko z dostępem do lokalizacji. Dzięki niej $app wie, kiedy użyć domowego adresu serwera, także gdy aplikacja jest zamknięta lub nieużywana.\n\nTen dostęp nie służy do ustalania ani wysyłania Twojej lokalizacji.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return 'Na następnym ekranie wybierz „$option”.\n\nDzięki dostępowi do lokalizacji w tle $features mogą korzystać z domowego adresu, gdy aplikacja jest zamknięta lub nieużywana. $app odczytuje tylko nazwę Wi-Fi. Twoja lokalizacja nie jest zbierana ani nigdzie wysyłana.';
+    return 'Na następnym ekranie wybierz „$option”.\n\nDzięki dostępowi do lokalizacji w tle $features mogą korzystać z domowego adresu, gdy aplikacja jest zamknięta lub nieużywana. $app odczytuje tylko nazwę Wi-Fi. Ten dostęp nie służy do ustalania ani wysyłania Twojej lokalizacji.';
   }
 
   @override

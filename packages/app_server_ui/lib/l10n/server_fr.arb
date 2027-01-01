@@ -53,8 +53,8 @@
   "serverSkip": "Passer",
   "serverLocationTitle": "Reconnaître votre Wi-Fi domestique ?",
   "serverBackgroundTitle": "Même quand l’application est fermée ?",
-  "serverLocationMessage": "Android ne laisse une application lire le nom du Wi-Fi qu’avec l’accès à la position. Grâce à ce nom, {app} sait quand utiliser l’adresse domestique de votre serveur, même lorsque l’application est fermée ou n’est pas utilisée.\n\nVotre position n’est ni collectée ni envoyée où que ce soit.",
-  "serverBackgroundMessage": "Sur l’écran suivant, choisissez « {option} ».\n\nL’accès à la position en arrière-plan permet à {features} d’utiliser l’adresse domestique lorsque l’application est fermée ou n’est pas utilisée. {app} lit uniquement le nom du Wi-Fi. Votre position n’est ni collectée ni envoyée où que ce soit.",
+  "serverLocationMessage": "Android ne laisse une application lire le nom du Wi-Fi qu’avec l’accès à la position. Grâce à ce nom, {app} sait quand utiliser l’adresse domestique de votre serveur, même lorsque l’application est fermée ou n’est pas utilisée.\n\nCet accès ne sert ni à déterminer ni à envoyer votre position.",
+  "serverBackgroundMessage": "Sur l’écran suivant, choisissez « {option} ».\n\nL’accès à la position en arrière-plan permet à {features} d’utiliser l’adresse domestique lorsque l’application est fermée ou n’est pas utilisée. {app} lit uniquement le nom du Wi-Fi. Cet accès ne sert ni à déterminer ni à envoyer votre position.",
   "serverAllTheTime": "Toujours autoriser",
   "serverNotNow": "Pas maintenant",
   "serverAgree": "J’accepte"

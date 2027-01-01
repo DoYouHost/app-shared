@@ -106,7 +106,7 @@ void main() {
       await start(tester, android);
       expect(android.calls, isEmpty);
       expect(
-        find.textContaining('Your location is not collected'),
+        find.textContaining('not used to find or send your location'),
         findsOneWidget,
       );
       await answer(tester, _agree);

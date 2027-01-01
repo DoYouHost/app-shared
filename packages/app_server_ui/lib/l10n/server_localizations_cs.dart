@@ -179,12 +179,12 @@ class ServerLocalizationsCs extends ServerLocalizations {
 
   @override
   String serverLocationMessage(String app) {
-    return 'Android dovolí aplikaci přečíst název Wi-Fi jen s přístupem k poloze. $app podle něj pozná, kdy použít domácí adresu vašeho serveru, i když je aplikace zavřená nebo se nepoužívá.\n\nVaše poloha se neshromažďuje ani nikam neodesílá.';
+    return 'Android dovolí aplikaci přečíst název Wi-Fi jen s přístupem k poloze. $app podle něj pozná, kdy použít domácí adresu vašeho serveru, i když je aplikace zavřená nebo se nepoužívá.\n\nTento přístup neslouží ke zjišťování ani odesílání vaší polohy.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return 'Na další obrazovce vyberte „$option“.\n\nDíky přístupu k poloze na pozadí mohou $features používat domácí adresu, když je aplikace zavřená nebo se nepoužívá. $app čte jen název Wi-Fi. Vaše poloha se neshromažďuje ani nikam neodesílá.';
+    return 'Na další obrazovce vyberte „$option“.\n\nDíky přístupu k poloze na pozadí mohou $features používat domácí adresu, když je aplikace zavřená nebo se nepoužívá. $app čte jen název Wi-Fi. Tento přístup neslouží ke zjišťování ani odesílání vaší polohy.';
   }
 
   @override

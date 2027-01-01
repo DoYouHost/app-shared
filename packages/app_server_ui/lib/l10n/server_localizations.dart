@@ -432,13 +432,13 @@ abstract class ServerLocalizations {
   /// No description provided for @serverLocationMessage.
   ///
   /// In en, this message translates to:
-  /// **'Android lets an app read the Wi-Fi name only with location access. {app} uses the name to know when to use your server\'s home address, even when the app is closed or not in use.\n\nYour location is not collected or sent anywhere.'**
+  /// **'Android lets an app read the Wi-Fi name only with location access. {app} uses the name to know when to use your server\'s home address, even when the app is closed or not in use.\n\nThis access is not used to find or send your location.'**
   String serverLocationMessage(String app);
 
   /// No description provided for @serverBackgroundMessage.
   ///
   /// In en, this message translates to:
-  /// **'On the next screen, choose \"{option}\".\n\nLocation access in the background lets {features} use the home address when the app is closed or not in use. {app} reads only the Wi-Fi name. Your location is not collected or sent anywhere.'**
+  /// **'On the next screen, choose \"{option}\".\n\nLocation access in the background lets {features} use the home address when the app is closed or not in use. {app} reads only the Wi-Fi name. This access is not used to find or send your location.'**
   String serverBackgroundMessage(String app, String features, String option);
 
   /// No description provided for @serverAllTheTime.

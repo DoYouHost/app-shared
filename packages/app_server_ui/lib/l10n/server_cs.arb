@@ -53,8 +53,8 @@
   "serverSkip": "Přeskočit",
   "serverLocationTitle": "Rozpoznávat domácí Wi-Fi?",
   "serverBackgroundTitle": "I při zavřené aplikaci?",
-  "serverLocationMessage": "Android dovolí aplikaci přečíst název Wi-Fi jen s přístupem k poloze. {app} podle něj pozná, kdy použít domácí adresu vašeho serveru, i když je aplikace zavřená nebo se nepoužívá.\n\nVaše poloha se neshromažďuje ani nikam neodesílá.",
-  "serverBackgroundMessage": "Na další obrazovce vyberte „{option}“.\n\nDíky přístupu k poloze na pozadí mohou {features} používat domácí adresu, když je aplikace zavřená nebo se nepoužívá. {app} čte jen název Wi-Fi. Vaše poloha se neshromažďuje ani nikam neodesílá.",
+  "serverLocationMessage": "Android dovolí aplikaci přečíst název Wi-Fi jen s přístupem k poloze. {app} podle něj pozná, kdy použít domácí adresu vašeho serveru, i když je aplikace zavřená nebo se nepoužívá.\n\nTento přístup neslouží ke zjišťování ani odesílání vaší polohy.",
+  "serverBackgroundMessage": "Na další obrazovce vyberte „{option}“.\n\nDíky přístupu k poloze na pozadí mohou {features} používat domácí adresu, když je aplikace zavřená nebo se nepoužívá. {app} čte jen název Wi-Fi. Tento přístup neslouží ke zjišťování ani odesílání vaší polohy.",
   "serverAllTheTime": "Povolit vždy",
   "serverNotNow": "Teď ne",
   "serverAgree": "Souhlasím"

@@ -3,7 +3,7 @@ description: >-
   The screens of app_server: a server's page and addresses, the server list and
   switcher, the local address step and the home Wi-Fi permission flow, in nine
   languages.
-version: 0.1.1
+version: 0.1.2
 publish_to: none
 
 environment:
@@ -20,22 +20,22 @@ dependencies:
   app_diagnostics:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.38
+      ref: v0.17.39
       path: packages/app_diagnostics
   app_network:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.38
+      ref: v0.17.39
       path: packages/app_network
   app_server:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.38
+      ref: v0.17.39
       path: packages/app_server
   dash_kit:
     git:
       url: https://github.com/DoYouHost/app-shared.git
-      ref: v0.17.38
+      ref: v0.17.39
       path: packages/dash_kit
   intl: ^0.20.2
   material_ui: ^1.8.0

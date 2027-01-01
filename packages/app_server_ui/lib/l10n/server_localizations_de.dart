@@ -181,12 +181,12 @@ class ServerLocalizationsDe extends ServerLocalizations {
 
   @override
   String serverLocationMessage(String app) {
-    return 'Android lässt eine App den WLAN-Namen nur mit Standortzugriff lesen. Am Namen erkennt $app, wann die Heimadresse deines Servers verwendet wird, auch wenn die App geschlossen ist oder nicht verwendet wird.\n\nDein Standort wird nicht erfasst und nirgendwohin gesendet.';
+    return 'Android lässt eine App den WLAN-Namen nur mit Standortzugriff lesen. Am Namen erkennt $app, wann die Heimadresse deines Servers verwendet wird, auch wenn die App geschlossen ist oder nicht verwendet wird.\n\nDieser Zugriff dient nicht dazu, deinen Standort zu ermitteln oder zu senden.';
   }
 
   @override
   String serverBackgroundMessage(String app, String features, String option) {
-    return 'Wähle auf dem nächsten Bildschirm „$option“.\n\nMit Standortzugriff im Hintergrund können $features die Heimadresse verwenden, wenn die App geschlossen ist oder nicht verwendet wird. $app liest nur den WLAN-Namen. Dein Standort wird nicht erfasst und nirgendwohin gesendet.';
+    return 'Wähle auf dem nächsten Bildschirm „$option“.\n\nMit Standortzugriff im Hintergrund können $features die Heimadresse verwenden, wenn die App geschlossen ist oder nicht verwendet wird. $app liest nur den WLAN-Namen. Dieser Zugriff dient nicht dazu, deinen Standort zu ermitteln oder zu senden.';
   }
 
   @override

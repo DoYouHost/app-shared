@@ -53,8 +53,8 @@
   "serverSkip": "Überspringen",
   "serverLocationTitle": "Dein Heim-WLAN erkennen?",
   "serverBackgroundTitle": "Auch bei geschlossener App?",
-  "serverLocationMessage": "Android lässt eine App den WLAN-Namen nur mit Standortzugriff lesen. Am Namen erkennt {app}, wann die Heimadresse deines Servers verwendet wird, auch wenn die App geschlossen ist oder nicht verwendet wird.\n\nDein Standort wird nicht erfasst und nirgendwohin gesendet.",
-  "serverBackgroundMessage": "Wähle auf dem nächsten Bildschirm „{option}“.\n\nMit Standortzugriff im Hintergrund können {features} die Heimadresse verwenden, wenn die App geschlossen ist oder nicht verwendet wird. {app} liest nur den WLAN-Namen. Dein Standort wird nicht erfasst und nirgendwohin gesendet.",
+  "serverLocationMessage": "Android lässt eine App den WLAN-Namen nur mit Standortzugriff lesen. Am Namen erkennt {app}, wann die Heimadresse deines Servers verwendet wird, auch wenn die App geschlossen ist oder nicht verwendet wird.\n\nDieser Zugriff dient nicht dazu, deinen Standort zu ermitteln oder zu senden.",
+  "serverBackgroundMessage": "Wähle auf dem nächsten Bildschirm „{option}“.\n\nMit Standortzugriff im Hintergrund können {features} die Heimadresse verwenden, wenn die App geschlossen ist oder nicht verwendet wird. {app} liest nur den WLAN-Namen. Dieser Zugriff dient nicht dazu, deinen Standort zu ermitteln oder zu senden.",
   "serverAllTheTime": "Immer zulassen",
   "serverNotNow": "Nicht jetzt",
   "serverAgree": "Zustimmen"
