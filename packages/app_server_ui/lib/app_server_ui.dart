@@ -15,6 +15,7 @@ export 'src/checked_url.dart' show AddressCheckProblem, serverUrlOf;
 export 'src/home_networks.dart';
 export 'src/home_wifi_flow.dart';
 export 'src/local_address_step.dart';
+export 'src/plain_http_banner.dart';
 export 'src/row.dart' show ServerRow;
 export 'src/server_list.dart';
 export 'src/server_page.dart';

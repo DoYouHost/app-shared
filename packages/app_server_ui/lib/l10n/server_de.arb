@@ -32,6 +32,8 @@
   "serverDefaultTitle": "Standardadresse",
   "serverUrlLabel": "Adresse",
   "serverUrlInvalid": "Gib die vollständige Adresse ein, beginnend mit http:// oder https://",
+  "serverPlainHttpTitle": "Verbindung nicht verschlüsselt",
+  "serverPlainHttpBody": "Jemand im Netzwerk kann deine Anmeldung mitlesen.",
   "serverProblemNoAnswer": "Der Server hat nicht geantwortet. Nichts wurde gespeichert.",
   "serverProblemCertificate": "Das Zertifikat wurde nicht akzeptiert. Nichts wurde gespeichert.",
   "serverProblemGateway": "Das Login-Gateway hat abgelehnt. Nichts wurde gespeichert.",

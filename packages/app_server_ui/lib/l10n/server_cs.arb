@@ -32,6 +32,8 @@
   "serverDefaultTitle": "Výchozí adresa",
   "serverUrlLabel": "Adresa",
   "serverUrlInvalid": "Zadejte celou adresu začínající http:// nebo https://",
+  "serverPlainHttpTitle": "Nešifrované připojení",
+  "serverPlainHttpBody": "Někdo v síti může vidět vaše přihlášení.",
   "serverProblemNoAnswer": "Server neodpověděl. Nic se neuložilo.",
   "serverProblemCertificate": "Certifikát nebyl přijat. Nic se neuložilo.",
   "serverProblemGateway": "Přihlašovací brána odmítla. Nic se neuložilo.",

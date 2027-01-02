@@ -303,6 +303,18 @@ abstract class ServerLocalizations {
   /// **'Enter a full address, starting with http:// or https://'**
   String get serverUrlInvalid;
 
+  /// No description provided for @serverPlainHttpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection not encrypted'**
+  String get serverPlainHttpTitle;
+
+  /// No description provided for @serverPlainHttpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone on the network can see your sign-in.'**
+  String get serverPlainHttpBody;
+
   /// No description provided for @serverProblemNoAnswer.
   ///
   /// In en, this message translates to:

@@ -112,6 +112,13 @@ class ServerLocalizationsEs extends ServerLocalizations {
       'Escribe la dirección completa, empezando por http:// o https://';
 
   @override
+  String get serverPlainHttpTitle => 'Conexión sin cifrar';
+
+  @override
+  String get serverPlainHttpBody =>
+      'Alguien en la red puede ver tu inicio de sesión.';
+
+  @override
   String get serverProblemNoAnswer =>
       'El servidor no respondió. No se guardó nada.';
 

@@ -112,6 +112,13 @@ class ServerLocalizationsDe extends ServerLocalizations {
       'Gib die vollständige Adresse ein, beginnend mit http:// oder https://';
 
   @override
+  String get serverPlainHttpTitle => 'Verbindung nicht verschlüsselt';
+
+  @override
+  String get serverPlainHttpBody =>
+      'Jemand im Netzwerk kann deine Anmeldung mitlesen.';
+
+  @override
   String get serverProblemNoAnswer =>
       'Der Server hat nicht geantwortet. Nichts wurde gespeichert.';
 

@@ -42,6 +42,7 @@ Future<Rig> openSheet(
   bool local = true,
   double scale = 1,
   Size size = const Size(360, 800),
+  bool warnPlainHttp = true,
 }) async {
   final rig = Rig();
   await pumpBody(
@@ -57,6 +58,7 @@ Future<Rig> openSheet(
             check: rig.check,
             save: rig.save,
             remove: () async => rig.removed++,
+            warnPlainHttp: warnPlainHttp,
             rows: (_, url) => [
               ListTile(
                 title: const Text('Certificate'),
@@ -86,6 +88,51 @@ Future<void> tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  group('the warning about plain http', () {
+    final banner = find.byType(PlainHttpBanner);
+
+    testWidgets('follows what is typed and does not stop the save', (
+      tester,
+    ) async {
+      final rig = await openSheet(tester, local: false);
+      expect(banner, findsOneWidget);
+      for (final (typed, warned) in [
+        ('https://host', false),
+        ('HTTP://host', true),
+        ('http://', false),
+        ('host:8000', false),
+        ('', false),
+        ('http://host', true),
+      ]) {
+        await tester.enterText(_url, typed);
+        await tester.pump();
+        expect(banner, warned ? findsOneWidget : findsNothing, reason: typed);
+      }
+      await tap(tester, _save);
+      await tester.pumpAndSettle();
+      expect(rig.saved, ['http://host']);
+    });
+
+    testWidgets('is not for a local address', (tester) async {
+      await openSheet(tester);
+      expect(banner, findsNothing);
+    });
+
+    testWidgets('can be left out', (tester) async {
+      await openSheet(tester, local: false, warnPlainHttp: false);
+      expect(banner, findsNothing);
+    });
+
+    for (final scale in scales) {
+      testWidgets('fits a phone at $scale', (tester) async {
+        await openSheet(tester, local: false, scale: scale);
+        expect(banner, findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await expectGuidelines(tester);
+      });
+    }
+  });
+
   test('what counts as an address', () {
     expect(serverUrlOf(' http://host:8000/ '), 'http://host:8000');
     expect(serverUrlOf('https://a.example/sub//'), 'https://a.example/sub');

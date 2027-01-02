@@ -107,6 +107,12 @@ class ServerLocalizationsZh extends ServerLocalizations {
   String get serverUrlInvalid => '请输入以 http:// 或 https:// 开头的完整地址';
 
   @override
+  String get serverPlainHttpTitle => '连接未加密';
+
+  @override
+  String get serverPlainHttpBody => '网络中的其他人可能会看到你的登录信息。';
+
+  @override
   String get serverProblemNoAnswer => '服务器没有响应。未保存任何内容。';
 
   @override

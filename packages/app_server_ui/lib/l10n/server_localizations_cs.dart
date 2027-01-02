@@ -111,6 +111,12 @@ class ServerLocalizationsCs extends ServerLocalizations {
       'Zadejte celou adresu začínající http:// nebo https://';
 
   @override
+  String get serverPlainHttpTitle => 'Nešifrované připojení';
+
+  @override
+  String get serverPlainHttpBody => 'Někdo v síti může vidět vaše přihlášení.';
+
+  @override
   String get serverProblemNoAnswer => 'Server neodpověděl. Nic se neuložilo.';
 
   @override

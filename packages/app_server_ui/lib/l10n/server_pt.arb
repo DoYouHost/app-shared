@@ -32,6 +32,8 @@
   "serverDefaultTitle": "Endereço predefinido",
   "serverUrlLabel": "Endereço",
   "serverUrlInvalid": "Introduza o endereço completo, começando por http:// ou https://",
+  "serverPlainHttpTitle": "Ligação não encriptada",
+  "serverPlainHttpBody": "Alguém na rede pode ver o seu início de sessão.",
   "serverProblemNoAnswer": "O servidor não respondeu. Nada foi guardado.",
   "serverProblemCertificate": "O certificado não foi aceite. Nada foi guardado.",
   "serverProblemGateway": "O gateway de início de sessão recusou. Nada foi guardado.",

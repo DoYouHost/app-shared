@@ -39,6 +39,8 @@
   "serverDefaultTitle": "Default address",
   "serverUrlLabel": "Address",
   "serverUrlInvalid": "Enter a full address, starting with http:// or https://",
+  "serverPlainHttpTitle": "Connection not encrypted",
+  "serverPlainHttpBody": "Someone on the network can see your sign-in.",
   "serverProblemNoAnswer": "The server did not answer. Nothing was saved.",
   "serverProblemCertificate": "The certificate was not accepted. Nothing was saved.",
   "serverProblemGateway": "The login gateway refused. Nothing was saved.",

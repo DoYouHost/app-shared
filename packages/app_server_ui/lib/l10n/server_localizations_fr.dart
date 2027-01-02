@@ -113,6 +113,13 @@ class ServerLocalizationsFr extends ServerLocalizations {
       'Saisissez l’adresse complète, commençant par http:// ou https://';
 
   @override
+  String get serverPlainHttpTitle => 'Connexion non chiffrée';
+
+  @override
+  String get serverPlainHttpBody =>
+      'Quelqu’un sur le réseau peut voir vos identifiants.';
+
+  @override
   String get serverProblemNoAnswer =>
       'Le serveur n’a pas répondu. Rien n’a été enregistré.';
 

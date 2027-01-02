@@ -112,6 +112,13 @@ class ServerLocalizationsPt extends ServerLocalizations {
       'Introduza o endereço completo, começando por http:// ou https://';
 
   @override
+  String get serverPlainHttpTitle => 'Ligação não encriptada';
+
+  @override
+  String get serverPlainHttpBody =>
+      'Alguém na rede pode ver o seu início de sessão.';
+
+  @override
   String get serverProblemNoAnswer =>
       'O servidor não respondeu. Nada foi guardado.';
 
@@ -307,6 +314,12 @@ class ServerLocalizationsPtBr extends ServerLocalizationsPt {
   @override
   String get serverUrlInvalid =>
       'Digite o endereço completo, começando com http:// ou https://';
+
+  @override
+  String get serverPlainHttpTitle => 'Conexão sem criptografia';
+
+  @override
+  String get serverPlainHttpBody => 'Alguém na rede pode ver seu login.';
 
   @override
   String get serverProblemNoAnswer =>

@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/server_localizations.dart';
 import 'checked_url.dart';
+import 'plain_http_banner.dart';
 
 /// The sheet behind one address row. [rows] are the application's certificate
 /// and gateway rows, given the typed address (null while it is not one).
-/// [remove] is offered for a local address only. True when the address was
+/// [remove] is offered for a local address only. An `http://` default address is
+/// warned about unless [warnPlainHttp] is off, for one nothing is sent to. True when the address was
 /// saved or removed.
 Future<bool> showServerAddressSheet(
   BuildContext context, {
@@ -18,6 +20,7 @@ Future<bool> showServerAddressSheet(
   String? initialUrl,
   List<Widget> Function(BuildContext context, String? url)? rows,
   Future<void> Function()? remove,
+  bool warnPlainHttp = true,
 }) async =>
     await dashSheet<bool>(
       context,
@@ -29,6 +32,7 @@ Future<bool> showServerAddressSheet(
         initialUrl: initialUrl,
         rows: rows,
         remove: local ? remove : null,
+        warnPlainHttp: warnPlainHttp && !local,
       ),
     ) ??
     false;
@@ -42,6 +46,7 @@ class _AddressForm extends StatefulWidget {
     required this.initialUrl,
     required this.rows,
     required this.remove,
+    required this.warnPlainHttp,
   });
 
   final String area;
@@ -51,6 +56,7 @@ class _AddressForm extends StatefulWidget {
   final String? initialUrl;
   final List<Widget> Function(BuildContext, String?)? rows;
   final Future<void> Function()? remove;
+  final bool warnPlainHttp;
 
   @override
   State<_AddressForm> createState() => _AddressFormState();
@@ -90,7 +96,8 @@ class _AddressFormState extends State<_AddressForm> with CheckedUrl {
   Widget build(BuildContext context) {
     final l10n = ServerLocalizations.of(context);
     final t = DashTokens.of(context);
-    final rows = widget.rows?.call(context, serverUrlOf(url.text));
+    final typed = serverUrlOf(url.text);
+    final rows = widget.rows?.call(context, typed);
     return PopScope(
       canPop: !writing,
       child: Padding(
@@ -119,6 +126,12 @@ class _AddressFormState extends State<_AddressForm> with CheckedUrl {
               ),
               const SizedBox(height: DashSpace.lg),
               urlField('${widget.area}.address_url', onSubmitted: _save),
+              if (widget.warnPlainHttp &&
+                  typed != null &&
+                  Uri.parse(typed).isScheme('http')) ...[
+                const SizedBox(height: DashSpace.md),
+                PlainHttpBanner(id: '${widget.area}.plain_http'),
+              ],
               if (rows != null && rows.isNotEmpty) ...[
                 const SizedBox(height: DashSpace.md),
                 // A certificate or credential changed after a failed try is

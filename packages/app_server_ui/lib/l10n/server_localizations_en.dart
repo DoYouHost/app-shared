@@ -112,6 +112,13 @@ class ServerLocalizationsEn extends ServerLocalizations {
       'Enter a full address, starting with http:// or https://';
 
   @override
+  String get serverPlainHttpTitle => 'Connection not encrypted';
+
+  @override
+  String get serverPlainHttpBody =>
+      'Someone on the network can see your sign-in.';
+
+  @override
   String get serverProblemNoAnswer =>
       'The server did not answer. Nothing was saved.';
 

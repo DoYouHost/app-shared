@@ -32,6 +32,8 @@
   "serverDefaultTitle": "Adres domyślny",
   "serverUrlLabel": "Adres",
   "serverUrlInvalid": "Wpisz pełny adres, od http:// lub https://",
+  "serverPlainHttpTitle": "Połączenie bez szyfrowania",
+  "serverPlainHttpBody": "Ktoś w sieci może podejrzeć Twoje logowanie.",
   "serverProblemNoAnswer": "Serwer nie odpowiedział. Nic nie zapisano.",
   "serverProblemCertificate": "Certyfikat został odrzucony. Nic nie zapisano.",
   "serverProblemGateway": "Bramka logowania odmówiła. Nic nie zapisano.",

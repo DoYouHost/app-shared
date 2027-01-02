@@ -110,6 +110,13 @@ class ServerLocalizationsPl extends ServerLocalizations {
   String get serverUrlInvalid => 'Wpisz pełny adres, od http:// lub https://';
 
   @override
+  String get serverPlainHttpTitle => 'Połączenie bez szyfrowania';
+
+  @override
+  String get serverPlainHttpBody =>
+      'Ktoś w sieci może podejrzeć Twoje logowanie.';
+
+  @override
   String get serverProblemNoAnswer =>
       'Serwer nie odpowiedział. Nic nie zapisano.';
 

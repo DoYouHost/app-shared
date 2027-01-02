@@ -32,6 +32,8 @@
   "serverDefaultTitle": "Adresse par défaut",
   "serverUrlLabel": "Adresse",
   "serverUrlInvalid": "Saisissez l’adresse complète, commençant par http:// ou https://",
+  "serverPlainHttpTitle": "Connexion non chiffrée",
+  "serverPlainHttpBody": "Quelqu’un sur le réseau peut voir vos identifiants.",
   "serverProblemNoAnswer": "Le serveur n’a pas répondu. Rien n’a été enregistré.",
   "serverProblemCertificate": "Le certificat n’a pas été accepté. Rien n’a été enregistré.",
   "serverProblemGateway": "La passerelle de connexion a refusé. Rien n’a été enregistré.",

@@ -32,6 +32,8 @@
   "serverDefaultTitle": "默认地址",
   "serverUrlLabel": "地址",
   "serverUrlInvalid": "请输入以 http:// 或 https:// 开头的完整地址",
+  "serverPlainHttpTitle": "连接未加密",
+  "serverPlainHttpBody": "网络中的其他人可能会看到你的登录信息。",
   "serverProblemNoAnswer": "服务器没有响应。未保存任何内容。",
   "serverProblemCertificate": "证书未被接受。未保存任何内容。",
   "serverProblemGateway": "登录网关拒绝了请求。未保存任何内容。",

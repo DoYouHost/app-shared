@@ -32,6 +32,8 @@
   "serverDefaultTitle": "Dirección predeterminada",
   "serverUrlLabel": "Dirección",
   "serverUrlInvalid": "Escribe la dirección completa, empezando por http:// o https://",
+  "serverPlainHttpTitle": "Conexión sin cifrar",
+  "serverPlainHttpBody": "Alguien en la red puede ver tu inicio de sesión.",
   "serverProblemNoAnswer": "El servidor no respondió. No se guardó nada.",
   "serverProblemCertificate": "No se aceptó el certificado. No se guardó nada.",
   "serverProblemGateway": "La puerta de enlace rechazó el acceso. No se guardó nada.",

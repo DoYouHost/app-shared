@@ -32,6 +32,8 @@
   "serverDefaultTitle": "Endereço padrão",
   "serverUrlLabel": "Endereço",
   "serverUrlInvalid": "Digite o endereço completo, começando com http:// ou https://",
+  "serverPlainHttpTitle": "Conexão sem criptografia",
+  "serverPlainHttpBody": "Alguém na rede pode ver seu login.",
   "serverProblemNoAnswer": "O servidor não respondeu. Nada foi salvo.",
   "serverProblemCertificate": "O certificado não foi aceito. Nada foi salvo.",
   "serverProblemGateway": "O gateway de login recusou. Nada foi salvo.",
